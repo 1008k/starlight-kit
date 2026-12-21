@@ -1,0 +1,49 @@
+name: Check Starlight Kit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun test
+      - name: Build single-page example on a custom domain
+        env:
+          KIT_SITE: https://docs.example.com
+          KIT_BASE: /
+          KIT_REPOSITORY: example/single
+          KIT_WEBSITE: ${{ github.workspace }}/examples/single/website
+        run: |
+          bun run build
+          grep -Fq 'href="https://docs.example.com/"' dist/index.html
+      - name: Build bilingual example on a project site
+        env:
+          KIT_SITE: https://example.github.io
+          KIT_BASE: /bilingual
+          KIT_REPOSITORY: example/bilingual
+          KIT_WEBSITE: ${{ github.workspace }}/examples/bilingual/website
+        run: |
+          bun run build
+          grep -Fq 'hreflang="en" href="https://example.github.io/bilingual/en/"' dist/index.html
+          grep -Fq 'hreflang="ja" href="https://example.github.io/bilingual/"' dist/en/index.html
+          grep -Fq 'name="robots" content="noindex"' dist/en/reference/index.html
+          if grep -Fq '/en/reference/' dist/sitemap-0.xml; then exit 1; fi
+          test -f dist/demo/example.json

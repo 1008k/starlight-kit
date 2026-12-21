@@ -1,0 +1,56 @@
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import sitemap from '@astrojs/sitemap';
+import { copyFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkAssetCollisions, files, website } from './scripts/website.mjs';
+
+const input = website();
+const dev = process.argv.includes('dev');
+const multilingual = input.pages.some((path) => /^en[/\\]/.test(path));
+const nativeLocales = multilingual
+  ? { defaultLocale: 'root', locales: { root: { label: '日本語', lang: 'ja' }, en: { label: 'English', lang: 'en' } } }
+  : { defaultLocale: 'root', locales: { root: { label: '日本語', lang: 'ja' } } };
+
+export default defineConfig({
+  site: input.site?.origin,
+  base: input.base,
+  publicDir: dev ? input.publicDir : './src/empty-public',
+  vite: { server: { fs: { allow: [fileURLToPath(new URL('./', import.meta.url)), input.root] } } },
+  integrations: [
+    sitemap({
+      // Starlight falls back to the Japanese page for untranslated routes.
+      // The HTML supplies real alternates; do not synthesize a second set in XML.
+      filter: (value) => {
+        const path = new URL(value).pathname.slice(input.base === "/" ? 1 : input.base.length + 1);
+        const page = fileURLToPath(new URL("./dist/" + path + (path.endsWith("/") || !path ? "index.html" : ""), import.meta.url));
+        return !existsSync(page) || !/<meta name="robots" content="noindex"/.test(readFileSync(page, "utf8"));
+      },
+    }),
+    starlight({
+      title: input.title,
+      ...nativeLocales,
+      routeMiddleware: "./src/translation.ts",
+      ...(input.logo ? { logo: { src: input.logo } } : {}),
+      ...(input.brand === 'happas' ? { customCss: ['./src/happas.css'] } : {}),
+      ...(input.repository ? { social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/' + input.repository }] } : {}),
+      ...(input.pages.length > 1 ? { sidebar: [{ autogenerate: { directory: '.' } }] } : {}),
+    }),
+    {
+      name: 'starlight-kit-public',
+      hooks: {
+        'astro:build:done': ({ dir }) => {
+          const output = fileURLToPath(dir);
+          const assets = files(input.publicDir);
+          checkAssetCollisions(files(output), assets);
+          for (const asset of assets) {
+            const target = join(output, asset);
+            mkdirSync(dirname(target), { recursive: true });
+            copyFileSync(join(input.publicDir, asset), target);
+          }
+        },
+      },
+    },
+  ],
+});

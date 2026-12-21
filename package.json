@@ -1,0 +1,16 @@
+{
+  "name": "starlight-kit",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "@astrojs/starlight": "0.40.0",
+    "astro": "6.4.8"
+  }
+}
