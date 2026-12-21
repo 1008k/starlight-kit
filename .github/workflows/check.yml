@@ -39,8 +39,10 @@ jobs:
           KIT_SITE: https://example.github.io
           KIT_BASE: /bilingual
           KIT_REPOSITORY: example/bilingual
-          KIT_WEBSITE: ${{ github.workspace }}/examples/bilingual/website
+          KIT_WEBSITE: ${{ runner.temp }}/product/website
         run: |
+          mkdir -p "$(dirname "$KIT_WEBSITE")"
+          cp -R examples/bilingual/website "$KIT_WEBSITE"
           bun run build
           grep -Fq 'hreflang="en" href="https://example.github.io/bilingual/en/"' dist/index.html
           grep -Fq 'hreflang="ja" href="https://example.github.io/bilingual/"' dist/en/index.html
@@ -51,4 +53,11 @@ jobs:
           grep -Eq 'class="language-switch[^"]*" href="/bilingual/en/guide/"' dist/guide/index.html
           grep -Eq 'class="language-switch[^"]*" href="/bilingual/guide/"' dist/en/guide/index.html
           if grep -Fq 'class="language-switch' dist/reference/index.html dist/en/english-only/index.html; then exit 1; fi
+          for page in dist/guide/index.html dist/en/guide/index.html; do
+            test "$(grep -Fo 'class="group-label ' "$page" | wc -l)" -eq 1
+            grep -Eq 'class="large[^"]*">recipes</span>' "$page"
+          done
+          grep -Fq 'href="/bilingual/recipes/first/"' dist/guide/index.html
+          grep -Fq 'href="/bilingual/en/recipes/first/"' dist/en/guide/index.html
+          if grep -Fq 'href="/bilingual/en/reference/"' dist/en/guide/index.html; then exit 1; fi
           test -f dist/demo/example.json

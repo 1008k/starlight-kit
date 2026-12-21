@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
+import { normalizeNavigation } from './navigation';
 
 export async function findCounterpart(route: { id: string; locale?: string }) {
   const english = route.locale === 'en';
@@ -11,6 +12,7 @@ export async function findCounterpart(route: { id: string; locale?: string }) {
 
 export const onRequest = defineRouteMiddleware(async ({ locals }) => {
   const route = locals.starlightRoute;
+  await normalizeNavigation(route);
   const alternates = route.head.filter(({ tag, attrs }) => tag === 'link' && attrs?.rel === 'alternate' && attrs.hreflang);
   if (!alternates.length) return;
 
