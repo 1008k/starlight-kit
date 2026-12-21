@@ -1,0 +1,44 @@
+version: 4
+
+documents:
+  project_spec: docs/project-spec.md
+  readme: README.md
+  coding_rules: docs/rules-coding.md
+  ux_rules: docs/rules-ux.md
+  writing_rules: docs/rules-writing.md
+  design: DESIGN.md
+  architecture: ARCHITECTURE.md
+  project_history: docs/project-history.md
+
+precedence:
+  - docs/project-spec.md
+  - docs/rules-coding.md
+  - docs/rules-ux.md
+  - DESIGN.md
+  - docs/rules-writing.md
+  - ARCHITECTURE.md
+  - README.md
+  - docs/project-history.md
+
+read_path:
+  required:
+    - docs/project-spec.md
+  default:
+    - README.md
+  situational:
+    implementation_or_code:
+      - docs/rules-coding.md
+    implementation_structure:
+      - ARCHITECTURE.md
+    ui_or_ux:
+      - docs/rules-ux.md
+    design_direction:
+      - DESIGN.md
+    writing_or_public_docs:
+      - docs/rules-writing.md
+    historical_rationale:
+      - docs/project-history.md
+  avoid_up_front:
+    - ARCHITECTURE.md
+    - DESIGN.md
+    - docs/project-history.md

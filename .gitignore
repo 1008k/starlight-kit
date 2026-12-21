@@ -1,0 +1,24 @@
+# スタック固有の依存・生成物（node_modules/、__pycache__/ など）は、採用した時点で追加する
+.env
+.env.*
+!.env.example
+*.log
+
+# Build outputs
+dist/
+build/
+coverage/
+out/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.mcp.json
+.claude/settings.local.json
+.serena/
+.agentsroom/
+
+# Local agent/tool state (Agent-Manager worktrees 等)
+.kilo/
