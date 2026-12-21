@@ -22,3 +22,6 @@ Thumbs.db
 
 # Local agent/tool state (Agent-Manager worktrees 等)
 .kilo/
+
+node_modules/
+.astro/

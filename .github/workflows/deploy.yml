@@ -1,0 +1,86 @@
+name: Publish Starlight Pages
+
+on:
+  workflow_call:
+    inputs:
+      content-dir:
+        description: Product website directory in the caller repository
+        type: string
+        default: website
+      content-artifact:
+        description: Optional same-run artifact containing the complete website directory contents
+        type: string
+        default: ''
+      site-url:
+        description: Optional absolute public URL including its base path
+        type: string
+        default: ''
+      publish-paths:
+        description: Newline-separated literal paths to all caller inputs that affect publication
+        type: string
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: starlight-pages-publish
+  queue: max
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      pages: read
+    uses: ./.github/workflows/pages.yml
+    with:
+      content-dir: ${{ inputs.content-dir }}
+      content-artifact: ${{ inputs.content-artifact }}
+      site-url: ${{ inputs.site-url }}
+      publish-artifact: true
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Read the current default branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the artifact still matches the default branch
+        env:
+          CONTENT_DIR: ${{ inputs.content-dir }}
+          PUBLISH_PATHS: ${{ inputs.publish-paths }}
+        shell: bash
+        run: |
+          head_sha="$(git rev-parse HEAD)"
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then exit 0; fi
+          paths=()
+          while IFS= read -r path; do
+            [[ -n "$path" ]] || continue
+            case "/$path/" in
+              //*|*/../*|*/./*|*[\*\?\[]*)
+                printf '%s\n' 'publish-paths must contain literal repository-relative paths.' >&2
+                exit 1
+                ;;
+            esac
+            paths+=("$path")
+          done <<< "$PUBLISH_PATHS"
+          if (( ${#paths[@]} == 0 )) || ! git merge-base --is-ancestor "$GITHUB_SHA" "$head_sha" ||
+            ! git --literal-pathspecs diff --quiet --no-ext-diff "$GITHUB_SHA" "$head_sha" -- "$CONTENT_DIR" "${paths[@]}"; then
+            printf '%s\n' 'This build has been superseded. Run the latest workflow to publish.' >&2
+            exit 1
+          fi
+      - name: Deploy artifact
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        id: publish

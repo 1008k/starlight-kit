@@ -1,0 +1,27 @@
+---
+import { findCounterpart } from './translation';
+
+const route = Astro.locals.starlightRoute;
+const other = route && await findCounterpart(route);
+const lang = route?.locale === 'en' ? 'ja' : 'en';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = other && (other.id === 'index' ? base + '/' : base + '/' + other.id + '/');
+---
+
+{href && <a class="language-switch" href={href} lang={lang} hreflang={lang}>{lang === 'ja' ? '日本語' : 'English'}</a>}
+
+<style>
+  .language-switch {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--sl-color-text);
+    font-size: var(--sl-text-sm);
+    white-space: nowrap;
+  }
+
+  .language-switch:focus-visible,
+  .language-switch:hover {
+    color: var(--sl-color-text-accent);
+  }
+</style>
