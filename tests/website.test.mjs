@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { checkAssetCollisions, website } from '../scripts/website.mjs';
+import { checkAssetCollisions, requireHomepage, website } from '../scripts/website.mjs';
 
 test('minimal fixture needs no settings file', () => {
   expect(website({ KIT_REPOSITORY: 'example/sample' }).title).toBe('sample');
@@ -15,4 +15,9 @@ test('public files cannot overwrite generated files or directories', () => {
   expect(() => checkAssetCollisions(['guide/index.html'], ['guide'])).toThrow('conflicts');
   expect(() => checkAssetCollisions(['guide'], ['guide/index.html'])).toThrow('conflicts');
   expect(() => checkAssetCollisions(['guide/index.html'], ['guide/example.json'])).not.toThrow();
+});
+
+test('requires the generated Japanese homepage, not a nested or public index', () => {
+  expect(() => requireHomepage(['en/index.html', 'guide/index.html'])).toThrow('Missing generated homepage');
+  expect(() => requireHomepage(['index.html'])).not.toThrow();
 });

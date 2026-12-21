@@ -1,0 +1,29 @@
+---
+import DefaultHeader from '@astrojs/starlight/components/Header.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+
+const { hasSidebar } = Astro.locals.starlightRoute;
+---
+
+{hasSidebar ? <DefaultHeader /> : (
+  <div class="splash-header">
+    <DefaultHeader />
+    <div class="sl-flex md:sl-hidden print:hidden"><LanguageSwitch /></div>
+  </div>
+)}
+
+<style>
+  .splash-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--sl-nav-gap);
+    height: 100%;
+  }
+
+  @media (min-width: 50rem) {
+    .splash-header {
+      display: contents;
+    }
+  }
+</style>

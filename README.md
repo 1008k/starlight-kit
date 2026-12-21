@@ -4,7 +4,7 @@
 
 ## 最小構成
 
-製品リポジトリに `website/content/index.md` を置く。設定ファイルやサイト用の `package.json`、ロックファイルは不要。
+製品リポジトリに公開用の `website/content/index.md` または `index.mdx` を置く。トップページが生成されない場合はビルドが失敗する。設定ファイルやサイト用の `package.json`、ロックファイルは不要。
 
 ```md
 ---
@@ -16,7 +16,7 @@ template: splash
 ```
 
 - `website/content/`: 日本語のMarkdown・MDX。英語を追加する場合は `en/` に同じ構成で置く。
-- `website/public/`: HTML・CSS・JS・JSON・画像などを元のパスで配信する。生成ページと同じパスに置かない。
+- `website/public/`: HTML・CSS・JS・JSON・画像などを元のパスで配信する。生成ページと同じパスに置かない。Pages用のArtifactでは隠しファイル・ディレクトリ（例: `.well-known/`）が除外される。
 - `website/site.json`: 製品名、ブランド、ロゴの上書きが必要になったときだけ追加する。設定項目は[仕様書](docs/project-spec.md)を参照する。
 
 ## ローカルで確認
@@ -76,9 +76,15 @@ jobs:
       pages: write
       id-token: write
     uses: 1008k/starlight-kit/.github/workflows/deploy.yml@KIT_COMMIT_SHA
+    with:
+      publish-paths: |
+        website
+        .github/workflows/website.yml
 ```
 
 Pagesの公開URLは設定から取得する。明示する場合は `site-url` に `https://owner.github.io/product/` のように、パスも含めたURLを渡す。製品の既存ビルドが必要な場合は、同じ実行内で `website/` の内容をArtifactにまとめ、`content-artifact` にArtifact名を渡す。
+
+後続のpushが公開に関係しない場合は、実行中の公開を続ける。`publish-paths` には、対象のワークフローファイルと製品側の前処理を含む全ビルド入力を、リポジトリ相対パスで1行ずつ指定する。ディレクトリは `website/**` ではなく `website` と書く。公開対象を変えたら `push.paths` も合わせて更新する。未指定の場合は、既定ブランチの最新コミットからのビルドだけを公開する。
 
 ### 更新・再ビルド・切り戻し
 

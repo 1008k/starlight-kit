@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { copyFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkAssetCollisions, files, website } from './scripts/website.mjs';
+import { checkAssetCollisions, requireHomepage, files, website } from './scripts/website.mjs';
 
 const input = website();
 const dev = process.argv.includes('dev');
@@ -32,10 +32,14 @@ export default defineConfig({
       title: input.title,
       ...nativeLocales,
       routeMiddleware: "./src/translation.ts",
+      ...(multilingual ? { components: {
+        Header: './src/Header.astro',
+        LanguageSelect: './src/LanguageSwitch.astro',
+      } } : {}),
       ...(input.logo ? { logo: { src: input.logo } } : {}),
       ...(input.brand === 'happas' ? { customCss: ['./src/happas.css'] } : {}),
       ...(input.repository ? { social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/' + input.repository }] } : {}),
-      ...(input.pages.length > 1 ? { sidebar: [{ autogenerate: { directory: '.' } }] } : {}),
+      ...(input.pages.length === 1 ? { sidebar: [] } : {}),
     }),
     {
       name: 'starlight-kit-public',
@@ -43,7 +47,9 @@ export default defineConfig({
         'astro:build:done': ({ dir }) => {
           const output = fileURLToPath(dir);
           const assets = files(input.publicDir);
-          checkAssetCollisions(files(output), assets);
+          const generated = files(output);
+          requireHomepage(generated);
+          checkAssetCollisions(generated, assets);
           for (const asset of assets) {
             const target = join(output, asset);
             mkdirSync(dirname(target), { recursive: true });

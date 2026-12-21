@@ -1,6 +1,14 @@
 import { getCollection } from 'astro:content';
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 
+export async function findCounterpart(route: { id: string; locale?: string }) {
+  const english = route.locale === 'en';
+  const slug = english ? route.id.replace(/^en(?:\/|$)/, '') : route.id;
+  const id = english ? slug || 'index' : slug ? 'en/' + slug : 'en';
+  const [entry] = await getCollection('docs', ({ id: candidate, data }) => candidate === id && (!import.meta.env.PROD || !data.draft));
+  return entry;
+}
+
 export const onRequest = defineRouteMiddleware(async ({ locals }) => {
   const route = locals.starlightRoute;
   const alternates = route.head.filter(({ tag, attrs }) => tag === 'link' && attrs?.rel === 'alternate' && attrs.hreflang);
@@ -20,10 +28,7 @@ export const onRequest = defineRouteMiddleware(async ({ locals }) => {
     return;
   }
 
-  const slug = route.locale === 'en' ? route.id.replace(/^en\/?/, '') : route.id;
-  const otherId = route.locale === 'en' ? slug || 'index' : slug ? 'en/' + slug : 'en';
-  const [alternate] = await getCollection('docs', ({ id, data }) => id === otherId && (!import.meta.env.PROD || !data.draft));
-  if (!alternate) {
+  if (!(await findCounterpart(route))) {
     route.head = route.head.filter((entry) => !alternates.includes(entry));
   }
 });

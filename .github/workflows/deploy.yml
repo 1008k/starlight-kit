@@ -15,12 +15,16 @@ on:
         description: Optional absolute public URL including its base path
         type: string
         default: ''
+      publish-paths:
+        description: Newline-separated literal paths to all caller inputs that affect publication
+        type: string
+        default: ''
 
 permissions: {}
 
 concurrency:
   group: starlight-pages-publish
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   build:
@@ -47,14 +51,34 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - name: Verify the default branch still points at this push
-        if: github.event_name == 'push'
+      - name: Read the current default branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the artifact still matches the default branch
         env:
-          GH_TOKEN: ${{ github.token }}
+          CONTENT_DIR: ${{ inputs.content-dir }}
+          PUBLISH_PATHS: ${{ inputs.publish-paths }}
+        shell: bash
         run: |
-          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/$GITHUB_REF_NAME" --jq .commit.sha)"
-          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
-            printf '%s\n' 'This push has been superseded. Run the latest workflow to publish.' >&2
+          head_sha="$(git rev-parse HEAD)"
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then exit 0; fi
+          paths=()
+          while IFS= read -r path; do
+            [[ -n "$path" ]] || continue
+            case "/$path/" in
+              //*|*/../*|*/./*|*[\*\?\[]*)
+                printf '%s\n' 'publish-paths must contain literal repository-relative paths.' >&2
+                exit 1
+                ;;
+            esac
+            paths+=("$path")
+          done <<< "$PUBLISH_PATHS"
+          if (( ${#paths[@]} == 0 )) || ! git merge-base --is-ancestor "$GITHUB_SHA" "$head_sha" ||
+            ! git --literal-pathspecs diff --quiet --no-ext-diff "$GITHUB_SHA" "$head_sha" -- "$CONTENT_DIR" "${paths[@]}"; then
+            printf '%s\n' 'This build has been superseded. Run the latest workflow to publish.' >&2
             exit 1
           fi
       - name: Deploy artifact

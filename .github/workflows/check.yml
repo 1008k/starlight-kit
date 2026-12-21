@@ -46,4 +46,9 @@ jobs:
           grep -Fq 'hreflang="ja" href="https://example.github.io/bilingual/"' dist/en/index.html
           grep -Fq 'name="robots" content="noindex"' dist/en/reference/index.html
           if grep -Fq '/en/reference/' dist/sitemap-0.xml; then exit 1; fi
+          grep -Eq '<a href="/bilingual/reference/" rel="next"' dist/guide/index.html
+          grep -Eq '<a href="/bilingual/en/guide/" aria-current="page"' dist/en/guide/index.html
+          grep -Eq 'class="language-switch[^"]*" href="/bilingual/en/guide/"' dist/guide/index.html
+          grep -Eq 'class="language-switch[^"]*" href="/bilingual/guide/"' dist/en/guide/index.html
+          if grep -Fq 'class="language-switch' dist/reference/index.html dist/en/english-only/index.html; then exit 1; fi
           test -f dist/demo/example.json

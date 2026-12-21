@@ -44,6 +44,12 @@ export function website(env = process.env) {
   return { root, content, publicDir, assets, pages, repository, site, base, logo, brand: config.brand, title: config.title ?? repository?.split('/')[1] ?? 'Starlight Kit' };
 }
 
+export function requireHomepage(generated) {
+  if (!generated.includes('index.html')) {
+    throw new Error('Missing generated homepage: add a published website/content/index.md or index.mdx');
+  }
+}
+
 export function checkAssetCollisions(generated, assets) {
   const paths = new Set(generated);
   const directories = new Set();
