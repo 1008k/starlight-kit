@@ -49,7 +49,10 @@ function pageLink(link: Link | undefined, override: Page['entry']['data']['prev'
 }
 
 export async function normalizeNavigation(route: Page) {
-  if (!route.sidebar.length) return;
+  if (!route.sidebar.length) {
+    route.hasSidebar = false;
+    return;
+  }
 
   // Keep Starlight's rendered link attributes; build groups from public document
   // IDs, not the physical filePath that Astro needs for MDX and relative imports.

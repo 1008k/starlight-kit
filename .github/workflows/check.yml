@@ -34,6 +34,23 @@ jobs:
         run: |
           bun run build
           grep -Fq 'href="https://docs.example.com/"' dist/index.html
+          test ! -e dist/pagefind
+          if grep -Eq '<site-search|id="starlight__sidebar"' dist/index.html; then exit 1; fi
+      - name: Build landing pages in two languages without documentation navigation
+        env:
+          KIT_SITE: https://example.github.io
+          KIT_BASE: /landing
+          KIT_REPOSITORY: example/landing
+          KIT_WEBSITE: ${{ github.workspace }}/examples/bilingual-landing/website
+        run: |
+          bun run build
+          test ! -e dist/pagefind
+          if grep -Eq '<site-search|id="starlight__sidebar"' dist/index.html dist/en/index.html; then exit 1; fi
+          grep -Eq 'class="language-switch[^"]*" href="/landing/en/"' dist/index.html
+          grep -Eq 'class="language-switch[^"]*" href="/landing/"' dist/en/index.html
+          grep -Eq '<img[^>]*>' dist/index.html
+          grep -Fq 'Example Product' dist/index.html
+          test -f dist/assets/logo.svg
       - name: Build bilingual example on a project site
         env:
           KIT_SITE: https://example.github.io
@@ -48,6 +65,8 @@ jobs:
           grep -Fq 'hreflang="ja" href="https://example.github.io/bilingual/"' dist/en/index.html
           grep -Fq 'name="robots" content="noindex"' dist/en/reference/index.html
           if grep -Fq '/en/reference/' dist/sitemap-0.xml; then exit 1; fi
+          test -f dist/pagefind/pagefind.js
+          grep -Fq '<site-search' dist/guide/index.html
           grep -Eq '<a href="/bilingual/reference/" rel="next"' dist/guide/index.html
           grep -Eq '<a href="/bilingual/en/guide/" aria-current="page"' dist/en/guide/index.html
           grep -Eq 'class="language-switch[^"]*" href="/bilingual/en/guide/"' dist/guide/index.html
