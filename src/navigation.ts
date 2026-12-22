@@ -86,7 +86,7 @@ export async function normalizeNavigation(route: Page) {
   const ordered = links(route.sidebar);
   const current = ordered.findIndex((link) => link.isCurrent);
   route.pagination = {
-    prev: pageLink(ordered[current - 1], route.entry.data.prev),
+    prev: pageLink(current > 0 ? ordered[current - 1] : undefined, route.entry.data.prev),
     next: pageLink(current === -1 ? undefined : ordered[current + 1], route.entry.data.next),
   };
 }
