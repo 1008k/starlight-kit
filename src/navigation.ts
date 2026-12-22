@@ -54,8 +54,9 @@ export async function normalizeNavigation(route: Page) {
     return;
   }
 
-  // Keep Starlight's rendered link attributes; build groups from public document
-  // IDs, not the physical filePath that Astro needs for MDX and relative imports.
+  // Starlight 0.40 assumes src/content/docs for sidebar grouping. External
+  // product content needs this correction until custom collection roots are
+  // supported upstream. Preserve native links and physical file paths for MDX.
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const pathKey = (path: string) => path.replace(/\/$/, '').normalize();
   const byPath = new Map(links(route.sidebar).map((link) => [pathKey(link.href), link] as const));
