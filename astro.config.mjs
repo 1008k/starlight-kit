@@ -9,6 +9,8 @@ import { checkAssetCollisions, requireHomepage, files, website } from './scripts
 const input = website();
 const dev = process.argv.includes('dev');
 const multilingual = input.pages.some((path) => /^en[/\\]/.test(path));
+// A translated landing is not a separate documentation page.
+const hasDocs = input.pages.some((path) => !/^(?:en[/\\])?(?:index|404)\.mdx?$/.test(path));
 const nativeLocales = multilingual
   ? { defaultLocale: 'root', locales: { root: { label: '日本語', lang: 'ja' }, en: { label: 'English', lang: 'en' } } }
   : { defaultLocale: 'root', locales: { root: { label: '日本語', lang: 'ja' } } };
@@ -39,7 +41,7 @@ export default defineConfig({
       ...(input.logo ? { logo: { src: input.logo } } : {}),
       ...(input.brand === 'happas' ? { customCss: ['./src/happas.css'] } : {}),
       ...(input.repository ? { social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/' + input.repository }] } : {}),
-      ...(input.pages.length === 1 ? { sidebar: [] } : {}),
+      ...(!hasDocs ? { sidebar: [], pagefind: false, tableOfContents: false, pagination: false } : {}),
     }),
     {
       name: 'starlight-kit-public',

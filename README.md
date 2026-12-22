@@ -2,22 +2,71 @@
 
 製品リポジトリのMarkdownからGitHub Pagesを生成する共通基盤。Astro・Starlight・Bunの管理をこのリポジトリに集約し、製品側はサイトの内容と使う基盤の版を管理する。
 
-## 最小構成
+## 製品サイトを作る
 
-製品リポジトリに公開用の `website/content/index.md` または `index.mdx` を置く。トップページが生成されない場合はビルドが失敗する。設定ファイルやサイト用の `package.json`、ロックファイルは不要。
+### 1. まず1枚だけ置く
+
+製品リポジトリに公開用の `website/content/index.md` または `index.mdx` を置く。トップページが生成されない場合はビルドが失敗する。設定ファイル、サイト用の `package.json`、ロックファイルは不要。
 
 ```md
 ---
-title: はじめに
+title: 製品紹介
 template: splash
 ---
 
-製品の使い方をここに書く。
+製品の概要と、最初に試す手順を書く。
 ```
 
-- `website/content/`: 日本語のMarkdown・MDX。英語を追加する場合は `en/` に同じ構成で置く。
-- `website/public/`: HTML・CSS・JS・JSON・画像などを元のパスで配信する。生成ページと同じパスに置かない。Pages用のArtifactでは隠しファイル・ディレクトリ（例: `.well-known/`）が除外される。
-- `website/site.json`: 製品名、ブランド、ロゴの上書きが必要になったときだけ追加する。設定項目は[仕様書](docs/project-spec.md)を参照する。
+この構成では検索や文書ナビゲーションは出ない。公開には[呼び出しワークフロー](#github-pagesへ接続)を追加する。
+
+### 2. 英語版やガイドを足す
+
+英語のトップだけを追加するなら `website/content/en/index.md` を置く。トップは言語ごとに1枚のままなので、検索や文書ナビゲーションを出さず、翻訳があるトップ同士を言語切替で行き来できる。
+
+日英のガイドまで用意する場合は、対応するページ名を揃える。
+
+```text
+website/content/
+├── index.md
+├── guide.md
+└── en/
+    ├── index.md
+    └── guide.md
+```
+
+ガイドなどのファイルを追加すると検索が有効になり、通常の文書ページにはその言語のサイドバーと前後リンクが出る。日本語トップからガイドへのリンクは `[ガイド](./guide/)` と書ける。実在する翻訳がないページには言語切替を出さない。詳しい挙動は[仕様書](docs/project-spec.md#入力と表示)を参照する。
+
+### 3. 操作ページと静的資産を足す
+
+ガイドはMarkdownで書き、製品固有の部品やスクリプトが必要なページだけMDXを使う。例として、動作するデモを `website/public/demo/index.html` に置き、`website/content/playground.mdx` からつなぐ。
+
+```mdx
+---
+title: Playground
+template: splash
+---
+export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+<a href={base + 'demo/'}>デモを開く</a>
+```
+
+`template: splash` は広い操作領域が必要な場合に使える。静的デモ内では、同じフォルダの資産を `./demo.js`、`./demo.css`、`fetch('./example.json')` のように指定する。MDXから `website/public/assets/preview.webp` を参照するなら、同様に `src={base + 'assets/preview.webp'}` とする。ホスト直下を前提とする `/demo/` などのリンクは、リポジトリ配下で壊れる。
+
+Kitは共通ヘッダー、検索、言語切替、明暗を受け持つ。製品固有のCSS・JSはそのページの部品に閉じる。製品側で別ビルドが必要なら、[Pagesへの接続](#github-pagesへ接続)の前処理から完成済み資産を渡す。
+
+### 表示名・ブランド・ロゴを指定する
+
+上書きしたいときだけ `website/site.json` を置く。たとえば `website/public/assets/logo.svg` をロゴにする場合:
+
+```json
+{
+  "title": "Example Product",
+  "brand": "none",
+  "logo": "assets/logo.svg"
+}
+```
+
+省略時はリポジトリ名と標準の見た目を使う。 `brand: "happas"` を選ぶと共通配色と既定ロゴが適用され、`logo` があれば既定ロゴより優先する。公開可能な入力と制約は[仕様書](docs/project-spec.md#製品側の対応条件)を参照する。
 
 ## ローカルで確認
 
@@ -27,7 +76,7 @@ Starlight Kitを取得し、使うリビジョンに揃える。Bunは基盤の 
 bun install --frozen-lockfile
 ```
 
-日々のプレビューでは、同じディレクトリから製品の `website/` を指定する。製品側のコンテンツは元の場所で編集する。
+日々のプレビューでは、同じディレクトリから製品の `website/` を指定する。製品側のコンテンツは元の場所で編集する。最初のガイドを追加する場合など、トップ以外の文書の有無や対応言語が変わったときはプレビューを再起動する。
 
 ```sh
 KIT_WEBSITE=/absolute/path/to/product/website KIT_REPOSITORY=owner/product bun run dev
@@ -41,7 +90,7 @@ KIT_WEBSITE=/absolute/path/to/product/website \
   KIT_BASE=/product bun run build
 ```
 
-独自ドメインの直下なら `KIT_SITE=https://docs.example.com`、`KIT_BASE=/` にする。出力は `dist/`。製品の代わりに `examples/single/website` または `examples/bilingual/website` を指定すれば同じ手順で試せる。
+独自ドメインの直下なら `KIT_SITE=https://docs.example.com`、`KIT_BASE=/` にする。出力は `dist/`。製品の代わりに `examples/single/website` 、`examples/bilingual-landing/website` または `examples/bilingual/website` を指定すれば同じ手順で試せる。
 
 ## GitHub Pagesへ接続
 

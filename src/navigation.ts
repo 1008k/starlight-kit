@@ -49,10 +49,14 @@ function pageLink(link: Link | undefined, override: Page['entry']['data']['prev'
 }
 
 export async function normalizeNavigation(route: Page) {
-  if (!route.sidebar.length) return;
+  if (!route.sidebar.length) {
+    route.hasSidebar = false;
+    return;
+  }
 
-  // Keep Starlight's rendered link attributes; build groups from public document
-  // IDs, not the physical filePath that Astro needs for MDX and relative imports.
+  // Starlight 0.40 assumes src/content/docs for sidebar grouping. External
+  // product content needs this correction until custom collection roots are
+  // supported upstream. Preserve native links and physical file paths for MDX.
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const pathKey = (path: string) => path.replace(/\/$/, '').normalize();
   const byPath = new Map(links(route.sidebar).map((link) => [pathKey(link.href), link] as const));
@@ -83,7 +87,7 @@ export async function normalizeNavigation(route: Page) {
   const ordered = links(route.sidebar);
   const current = ordered.findIndex((link) => link.isCurrent);
   route.pagination = {
-    prev: pageLink(ordered[current - 1], route.entry.data.prev),
+    prev: pageLink(current > 0 ? ordered[current - 1] : undefined, route.entry.data.prev),
     next: pageLink(current === -1 ? undefined : ordered[current + 1], route.entry.data.next),
   };
 }
