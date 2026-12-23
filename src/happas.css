@@ -1,4 +1,15 @@
 :root {
+  --sl-font: sans-serif;
+  --sl-text-body: 1rem;
+  --sl-text-h1: 2.1875rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.25rem;
+  --sl-text-h4: 1.125rem;
+  --sl-text-h5: 1rem;
+  --sl-text-h6: 0.875rem;
+  --sl-line-height: 1.5;
+  --sl-line-height-headings: 1.3;
+
   --sl-color-accent-low: #24331a;
   --sl-color-accent: #649648;
   --sl-color-accent-high: #c7e5b3;
@@ -8,4 +19,40 @@
   --sl-color-accent-low: #e9f2e3;
   --sl-color-accent: #486d33;
   --sl-color-accent-high: #29431d;
+}
+
+:root:lang(ja) {
+  --sl-line-height: 1.7;
+}
+
+:is([data-page-title], .sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *))) {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+:is([data-page-title], .sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *))):lang(ja) {
+  font-variant-east-asian: proportional-width;
+  text-wrap: pretty;
+}
+
+.sl-markdown-content :where(p, li, dt, dd):not(:where(.not-content *)) {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.sl-markdown-content :where(p, li, dt, dd):lang(ja):not(:where(.not-content *)) {
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
+  line-break: strict;
+}
+
+.sl-markdown-content :where(pre, code, kbd, samp, input, select, textarea, [contenteditable="true"]) {
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
+  line-break: auto;
+  font-variant-east-asian: normal;
+}
+
+.hero [data-page-title] {
+  font-size: clamp(2rem, 5vw, 2.75rem);
 }
