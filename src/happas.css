@@ -1,4 +1,10 @@
 :root {
+  --happas-motion-duration: 200ms;
+  --happas-motion-easing: cubic-bezier(0.2, 0, 0, 1);
+  --happas-radius-sm: 0.25rem;
+  --happas-radius-md: 0.5rem;
+  --happas-radius-lg: 1rem;
+
   --sl-font: sans-serif;
   --sl-text-body: 1rem;
   --sl-text-h1: 2.1875rem;
@@ -55,4 +61,61 @@
 
 .hero [data-page-title] {
   font-size: clamp(2rem, 5vw, 2.75rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --happas-motion-duration: 0s;
+  }
+}
+
+.sl-markdown-content :where(a, summary):not(:where(.not-content *)) {
+  transition: color var(--happas-motion-duration) var(--happas-motion-easing);
+}
+
+.sl-markdown-content details:not(:where(.not-content *)) {
+  transition: border-color var(--happas-motion-duration) var(--happas-motion-easing);
+}
+
+.sl-markdown-content :where(code):not(:where(pre *, .not-content *)) {
+  border-radius: var(--happas-radius-sm);
+}
+
+.sl-markdown-content :where(.card, .sl-link-card) {
+  border-radius: var(--happas-radius-md);
+}
+
+.hero .action {
+  border-radius: var(--happas-radius-md);
+  transition:
+    background-color var(--happas-motion-duration) var(--happas-motion-easing),
+    border-color var(--happas-motion-duration) var(--happas-motion-easing),
+    color var(--happas-motion-duration) var(--happas-motion-easing);
+}
+
+/* Keep native details behavior where intrinsic-size animation is unavailable. */
+@supports selector(details::details-content) and (interpolate-size: allow-keywords) and
+  (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sl-markdown-content details:not(:where(.not-content *)) {
+      &::details-content {
+        interpolate-size: allow-keywords;
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--happas-motion-duration) var(--happas-motion-easing),
+          content-visibility var(--happas-motion-duration) allow-discrete;
+      }
+
+      &[open]::details-content {
+        block-size: auto;
+      }
+
+      > summary {
+        transition:
+          color var(--happas-motion-duration) var(--happas-motion-easing),
+          margin-bottom var(--happas-motion-duration) var(--happas-motion-easing);
+      }
+    }
+  }
 }
