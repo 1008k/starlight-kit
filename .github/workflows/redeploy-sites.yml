@@ -17,6 +17,7 @@ concurrency:
 jobs:
   dispatch:
     if: github.ref == 'refs/heads/main'
+    environment: site-redeploy
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
@@ -39,8 +40,6 @@ jobs:
           branch="$(gh api "repos/$REPOSITORY" --jq .default_branch)"
           state="$(gh api "repos/$REPOSITORY/actions/workflows/$WORKFLOW" --jq .state)"
           [[ "$state" == active ]]
-          source="$(gh api --method GET "repos/$REPOSITORY/contents/.github/workflows/$WORKFLOW" -f ref="$branch" --jq .content | base64 --decode)"
-          grep -Eq '^[[:space:]]+uses: 1008k/starlight-kit/\.github/workflows/deploy\.yml@main[[:space:]]*$' <<< "$source"
           if [[ "$DRY_RUN" == true ]]; then
             printf 'Dry run: %s on %s\n' "$WORKFLOW" "$branch" >> "$GITHUB_STEP_SUMMARY"
           else
