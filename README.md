@@ -70,7 +70,7 @@ Kitは共通ヘッダー、検索、言語切替、明暗を受け持つ。製�
 
 ## ローカルで確認
 
-Starlight Kitを取得し、使うリビジョンに揃える。Bunは基盤の `package.json`、Node.jsは `.node-version` にある版を使う。Bunで依存関係とコマンドを管理し、AstroはNode.jsで実行する。初回と依存更新時だけ、基盤のルートで依存関係をインストールする。
+Starlight Kitを取得し、使うリビジョンに揃える。Bunは基盤の `package.json` にある版を使う。依存関係の管理とAstroの実行にはBunを使う。初回と依存更新時だけ、基盤のルートで依存関係をインストールする。
 
 ```sh
 bun install --frozen-lockfile
