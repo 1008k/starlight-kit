@@ -70,7 +70,7 @@ Kitは共通ヘッダー、検索、言語切替、明暗を受け持つ。製�
 
 ## ローカルで確認
 
-Starlight Kitを取得し、使うリビジョンに揃える。Bunは基盤の `package.json`、Node.jsは `.node-version` にある版を使う。Bunで依存関係とコマンドを管理し、AstroはNode.jsで実行する。初回と依存更新時だけ、基盤のルートで依存関係をインストールする。
+Starlight Kitを取得し、使うリビジョンに揃える。Bunは基盤の `package.json` にある版を使う。依存関係の管理とAstroの実行にはBunを使う。初回と依存更新時だけ、基盤のルートで依存関係をインストールする。
 
 ```sh
 bun install --frozen-lockfile
@@ -91,6 +91,8 @@ KIT_WEBSITE=/absolute/path/to/product/website \
 ```
 
 独自ドメインの直下なら `KIT_SITE=https://docs.example.com`、`KIT_BASE=/` にする。出力は `dist/`。製品の代わりに `examples/single/website` 、`examples/bilingual-landing/website` または `examples/bilingual/website` を指定すれば同じ手順で試せる。
+
+依存更新PRでは `update-lockfile` ラベルを付けると、Bunで `bun.lock` を再生成し、差分があればコミットして検証を起動する。同一リポジトリの非mainブランチに限る。
 
 ## GitHub Pagesへ接続
 

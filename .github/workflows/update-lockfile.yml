@@ -1,0 +1,81 @@
+name: Update Bun Lockfile
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+
+jobs:
+  update:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/') && github.ref_name != 'main') ||
+      (github.event_name == 'pull_request' && github.event.label.name == 'update-lockfile' &&
+      github.event.pull_request.head.repo.full_name == github.repository && github.head_ref != 'main')
+    concurrency:
+      group: update-lockfile-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: true
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+
+      - name: Update lockfile
+        env:
+          BUN_CONFIG_SKIP_SAVE_LOCKFILE: "0"
+          npm_config_registry: https://registry.npmjs.org/
+        run: bun install --lockfile-only --ignore-scripts
+
+      - name: Commit lockfile
+        id: commit
+        env:
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          status="$(git status --porcelain --untracked-files=all -- bun.lock)"
+          if [ -z "$status" ]; then
+            echo "Bun lockfile is already up to date."
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add bun.lock
+          git commit -m 'Bun lockfileを更新'
+          BASIC_AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)"
+          echo "::add-mask::$BASIC_AUTH"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${BASIC_AUTH}" push origin "HEAD:refs/heads/${TARGET_BRANCH}"
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch verification for updated branch
+        if: steps.commit.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH"
+
+      - name: Remove update label
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label update-lockfile

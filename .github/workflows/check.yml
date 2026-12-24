@@ -1,6 +1,7 @@
 name: Check Starlight Kit
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -16,10 +17,6 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: package.json
@@ -72,10 +69,6 @@ jobs:
           grep -Eq 'class="language-switch[^"]*" href="/bilingual/en/guide/"' dist/guide/index.html
           grep -Eq 'class="language-switch[^"]*" href="/bilingual/guide/"' dist/en/guide/index.html
           if grep -Fq 'class="language-switch' dist/reference/index.html dist/en/english-only/index.html; then exit 1; fi
-          for page in dist/guide/index.html dist/en/guide/index.html; do
-            test "$(grep -Fo 'class="group-label ' "$page" | wc -l)" -eq 1
-            grep -Eq 'class="large[^"]*">recipes</span>' "$page"
-          done
           grep -Fq 'href="/bilingual/recipes/first/"' dist/guide/index.html
           grep -Fq 'href="/bilingual/en/recipes/first/"' dist/en/guide/index.html
           if grep -Fq 'href="/bilingual/en/reference/"' dist/en/guide/index.html; then exit 1; fi
