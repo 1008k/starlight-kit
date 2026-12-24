@@ -41,12 +41,12 @@ jobs:
             exit 1
           fi
       - name: Check out product
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: product
           persist-credentials: false
       - name: Check out toolkit at the called workflow revision
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
@@ -54,13 +54,13 @@ jobs:
           persist-credentials: false
       - name: Download prepared website
         if: inputs.content-artifact != ''
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: ${{ inputs.content-artifact }}
           path: prepared-website
       - name: Read Pages metadata
         if: inputs.site-url == ''
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
         id: pages
         continue-on-error: ${{ !inputs.publish-artifact }}
       - name: Set up Bun
@@ -99,6 +99,6 @@ jobs:
           bun run build
       - name: Upload Pages artifact
         if: inputs.publish-artifact
-        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: kit/dist
