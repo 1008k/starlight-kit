@@ -151,4 +151,10 @@ Cloudflareを利用する場合は、DNS onlyでPagesのDNS認証とHTTPSを確�
 2. コンテンツを変えずに再ビルドする場合は、製品側のActionsでワークフローを既定ブランチから手動実行する。
 3. 基盤だけを切り戻す場合は前のSHAへ戻して再ビルドする。コンテンツに原因がある場合は製品側の該当変更を戻す。
 
+### 管理対象サイトの一括更新
+
+`main` を参照する管理対象サイトは、このリポジトリの Actions → Redeploy all sites から一括再ビルドできる。対象は `.github/workflows/redeploy-sites.yml` の matrix で管理する。初回は既定の dry-run で対象と参照先を確認する。
+
+実行には対象リポジトリだけにアクセスできる fine-grained PAT（Actions: Read and write、Contents: Read-only）を repository secret `SITE_DEPLOY_TOKEN` に登録する。dry-run を解除すると各製品の既定ブランチの公開ワークフローを起動する。Summary は起動結果を示し、公開完了は各製品の Actions で確認する。SHA固定の製品は事前に参照先を変更する。
+
 [仕様と受け入れ条件](docs/project-spec.md) · [アーキテクチャ](ARCHITECTURE.md) · [作業ルールの参照先](AGENTS.md)
