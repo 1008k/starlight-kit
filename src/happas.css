@@ -1,8 +1,6 @@
 :root {
   --happas-motion-duration: 200ms;
   --happas-motion-easing: cubic-bezier(0.2, 0, 0, 1);
-  --happas-radius-sm: 0.25rem;
-  --happas-radius-md: 0.5rem;
 
   --sl-font: sans-serif;
   --sl-text-h1: var(--sl-text-4xl);
@@ -50,6 +48,9 @@
   --sl-color-accent-low: #e9f2e3;
   --sl-color-accent: #486d33;
   --sl-color-accent-high: #29431d;
+
+  --sl-shadow-sm: 0 2px 8px rgba(16, 33, 24, 0.06);
+  --sl-shadow-md: 0 8px 22px rgba(16, 33, 24, 0.08);
 }
 
 :root:lang(ja) {
@@ -97,7 +98,7 @@
   }
 }
 
-.sl-markdown-content :where(a):not(:where(.not-content, .not-content *)) {
+.sl-markdown-content a:not(:where(.not-content, .not-content *)) {
   transition: color var(--happas-motion-duration) var(--happas-motion-easing);
 }
 
@@ -105,16 +106,16 @@
   transition: border-color var(--happas-motion-duration) var(--happas-motion-easing);
 }
 
-.sl-markdown-content :where(code):not(:where(pre *, .not-content *)) {
-  border-radius: var(--happas-radius-sm);
+.sl-markdown-content code:not(:where(pre *, .not-content, .not-content *)) {
+  border-radius: 0.25rem;
 }
 
-.sl-markdown-content :where(.card, .sl-link-card) {
-  border-radius: var(--happas-radius-md);
+.sl-markdown-content article.card:not(:where(.not-content, .not-content *)),
+.sl-link-button {
+  border-radius: 0.5rem;
 }
 
-.hero .action {
-  border-radius: var(--happas-radius-md);
+.sl-link-button {
   transition:
     background-color var(--happas-motion-duration) var(--happas-motion-easing),
     border-color var(--happas-motion-duration) var(--happas-motion-easing),
