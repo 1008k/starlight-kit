@@ -55,6 +55,7 @@ jobs:
           KIT_REPOSITORY: example/bilingual
           KIT_WEBSITE: ${{ runner.temp }}/product/website
         run: |
+          set -x
           mkdir -p "$(dirname "$KIT_WEBSITE")"
           cp -R examples/bilingual/website "$KIT_WEBSITE"
           bun run build
