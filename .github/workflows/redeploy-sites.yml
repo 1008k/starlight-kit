@@ -1,0 +1,48 @@
+name: Redeploy all sites
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Check targets without dispatching
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: redeploy-sites
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: github.ref == 'refs/heads/main'
+    environment: site-redeploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repository: 1008k/corsage-js
+            workflow: pages.yml
+    steps:
+      - name: Check and dispatch product workflow
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DEPLOY_TOKEN }}
+          REPOSITORY: ${{ matrix.repository }}
+          WORKFLOW: ${{ matrix.workflow }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          set -euo pipefail
+          printf '### %s\n\n' "$REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
+          trap 'printf "\nDispatch or preflight failed. See job log.\n" >> "$GITHUB_STEP_SUMMARY"' ERR
+          branch="$(gh api "repos/$REPOSITORY" --jq .default_branch)"
+          state="$(gh api "repos/$REPOSITORY/actions/workflows/$WORKFLOW" --jq .state)"
+          [[ "$state" == active ]]
+          if [[ "$DRY_RUN" == true ]]; then
+            printf 'Dry run: %s on %s\n' "$WORKFLOW" "$branch" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh workflow run "$WORKFLOW" --repo "$REPOSITORY" --ref "$branch"
+            printf 'Dispatched [%s](https://github.com/%s/actions/workflows/%s) on %s.\n' "$WORKFLOW" "$REPOSITORY" "$WORKFLOW" "$branch" >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -98,7 +98,7 @@ KIT_WEBSITE=/absolute/path/to/product/website \
 
 製品リポジトリの **Settings → Pages → Build and deployment → Source** で **GitHub Actions** を選ぶ。すでに運用中の公開ワークフローがある場合は、公開切り替えまでは無効にしない。
 
-以下は既定ブランチが `main` の例。両方の `KIT_COMMIT_SHA` を同じ基盤コミットの完全SHAに置き換える。検証だけ先に有効にする場合は `publish` ジョブを追加せず、`validate` の条件を外す。
+以下は既定ブランチが `main` の例。両方の `KIT_COMMIT_SHA` を同じ基盤コミットの完全SHAに置き換える。管理対象サイトで最新版に追従する場合は両方を `main` にする。検証だけ先に有効にする場合は `publish` ジョブを追加せず、`validate` の条件を外す。
 
 ```yaml
 name: Product website
@@ -147,8 +147,14 @@ Cloudflareを利用する場合は、DNS onlyでPagesのDNS認証とHTTPSを確�
 
 ### 更新・再ビルド・切り戻し
 
-1. 基盤を更新する際は製品側のワークフローのSHAを変更する。PRでビルドとプレビューを確認してから公開する。
+1. SHA固定のサイトは製品側のワークフローのSHAを変更し、PRで確認してから公開する。`main` 参照のサイトは再ビルドで最新版を利用する。
 2. コンテンツを変えずに再ビルドする場合は、製品側のActionsでワークフローを既定ブランチから手動実行する。
 3. 基盤だけを切り戻す場合は前のSHAへ戻して再ビルドする。コンテンツに原因がある場合は製品側の該当変更を戻す。
+
+### 管理対象サイトの一括更新
+
+`main` を参照する管理対象サイトは、このリポジトリの Actions → Redeploy all sites から一括再ビルドできる。対象は `.github/workflows/redeploy-sites.yml` の matrix で管理する。対象追加時に製品側の両方の参照が `main` であることを確認する。初回は既定の dry-run で対象とワークフローの有効状態を確認する。
+
+実行には対象リポジトリだけにアクセスできる fine-grained PAT（Actions: Read and write）を Environment `site-redeploy` の secret `SITE_DEPLOY_TOKEN` に登録する。Environment の Deployment branches and tags は Selected branches and tags とし、branch `main` のみを許可する。dry-run を解除すると各製品の既定ブランチの公開ワークフローを起動する。Summary は起動結果を示し、公開完了は各製品の Actions で確認する。SHA固定の製品は事前に参照先を変更する。
 
 [仕様と受け入れ条件](docs/project-spec.md) · [アーキテクチャ](ARCHITECTURE.md) · [作業ルールの参照先](AGENTS.md)
