@@ -92,6 +92,8 @@ KIT_WEBSITE=/absolute/path/to/product/website \
 
 独自ドメインの直下なら `KIT_SITE=https://docs.example.com`、`KIT_BASE=/` にする。出力は `dist/`。製品の代わりに `examples/single/website` 、`examples/bilingual-landing/website` または `examples/bilingual/website` を指定すれば同じ手順で試せる。
 
+依存更新PRでは `update-lockfile` ラベルを付けると、Bunで `bun.lock` を再生成し、差分があればコミットして検証を起動する。同一リポジトリの非mainブランチに限る。
+
 ## GitHub Pagesへ接続
 
 製品リポジトリの **Settings → Pages → Build and deployment → Source** で **GitHub Actions** を選ぶ。すでに運用中の公開ワークフローがある場合は、公開切り替えまでは無効にしない。
