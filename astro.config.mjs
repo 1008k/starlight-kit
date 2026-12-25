@@ -21,10 +21,10 @@ export default defineConfig({
   publicDir: dev ? input.publicDir : './src/empty-public',
   vite: {
     resolve: {
-      alias: {
-        // Product MDX and Astro components live outside the Kit's node_modules tree.
-        '@astrojs/starlight/components': fileURLToPath(import.meta.resolve('@astrojs/starlight/components')),
-      },
+      alias: [
+        // Match only the public barrel export, not Starlight's internal component subpaths.
+        { find: /^@astrojs\/starlight\/components$/, replacement: fileURLToPath(import.meta.resolve('@astrojs/starlight/components')) },
+      ],
     },
     server: { fs: { allow: [fileURLToPath(new URL('./', import.meta.url)), input.root] } },
   },
