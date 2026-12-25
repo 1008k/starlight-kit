@@ -19,7 +19,15 @@ export default defineConfig({
   site: input.site?.origin,
   base: input.base,
   publicDir: dev ? input.publicDir : './src/empty-public',
-  vite: { server: { fs: { allow: [fileURLToPath(new URL('./', import.meta.url)), input.root] } } },
+  vite: {
+    resolve: {
+      alias: {
+        // Product MDX and Astro components live outside the Kit's node_modules tree.
+        '@astrojs/starlight/components': fileURLToPath(import.meta.resolve('@astrojs/starlight/components')),
+      },
+    },
+    server: { fs: { allow: [fileURLToPath(new URL('./', import.meta.url)), input.root] } },
+  },
   integrations: [
     sitemap({
       // Starlight falls back to the Japanese page for untranslated routes.
