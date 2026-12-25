@@ -19,7 +19,15 @@ export default defineConfig({
   site: input.site?.origin,
   base: input.base,
   publicDir: dev ? input.publicDir : './src/empty-public',
-  vite: { server: { fs: { allow: [fileURLToPath(new URL('./', import.meta.url)), input.root] } } },
+  vite: {
+    resolve: {
+      alias: [
+        // Match only the public barrel export, not Starlight's internal component subpaths.
+        { find: /^@astrojs\/starlight\/components$/, replacement: fileURLToPath(import.meta.resolve('@astrojs/starlight/components')) },
+      ],
+    },
+    server: { fs: { allow: [fileURLToPath(new URL('./', import.meta.url)), input.root] } },
+  },
   integrations: [
     sitemap({
       // Starlight falls back to the Japanese page for untranslated routes.
