@@ -5,13 +5,14 @@ on:
   pull_request:
     types: [labeled]
 
-permissions:
-  contents: write
-  actions: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   update:
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: write
     if: >-
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/') && github.ref_name != 'main') ||
       (github.event_name == 'pull_request' && github.event.label.name == 'update-lockfile' &&
@@ -74,7 +75,7 @@ jobs:
           gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH"
 
       - name: Remove update label
-        if: github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

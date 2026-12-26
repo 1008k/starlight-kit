@@ -37,12 +37,19 @@ function render(tree: Node[], collator: Intl.Collator): Item[] {
     });
 }
 
-function pageLink(link: Link | undefined, override: Page['entry']['data']['prev']): Link | undefined {
+function withBase(href: string, base: string): string {
+  if (!base || !href.startsWith('/') || href.startsWith('//')) return href;
+  if (href === base || href.startsWith(base + '/') || href.startsWith(base + '?') || href.startsWith(base + '#')) return href;
+  return base + href;
+}
+
+function pageLink(link: Link | undefined, override: Page['entry']['data']['prev'], base: string): Link | undefined {
   if (override === false) return;
   if (typeof override === 'object') {
-    if (link) return { ...link, label: override.label ?? link.label, href: override.link ?? link.href, attrs: {} };
-    if (override.link && override.label) {
-      return { type: 'link', href: override.link, label: override.label, attrs: {}, badge: undefined, isCurrent: false };
+    const href = override.link ? withBase(override.link, base) : link?.href;
+    if (link) return { ...link, label: override.label ?? link.label, href: href ?? link.href, attrs: {} };
+    if (href && override.label) {
+      return { type: 'link', href, label: override.label, attrs: {}, badge: undefined, isCurrent: false };
     }
   }
   return link && typeof override === 'string' ? { ...link, label: override } : link;
@@ -54,11 +61,17 @@ export async function normalizeNavigation(route: Page) {
     return;
   }
 
-  // Starlight 0.40 assumes src/content/docs for sidebar grouping. External
-  // product content needs this correction until custom collection roots are
-  // supported upstream. Preserve native links and physical file paths for MDX.
+  // Workaround for Starlight 0.43 assuming src/content/docs for sidebar grouping.
+  // Remove once custom collection roots are supported upstream and preserve
+  // native links and physical file paths for MDX.
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  const pathKey = (path: string) => path.replace(/\/$/, '').normalize();
+  const pathKey = (path: string) => {
+    try {
+      return decodeURI(path).replace(/\/$/, '').normalize();
+    } catch {
+      return path.replace(/\/$/, '').normalize();
+    }
+  };
   const byPath = new Map(links(route.sidebar).map((link) => [pathKey(link.href), link] as const));
   const tree: Node[] = [];
   const docs = await getCollection('docs', ({ id, data }) => {
@@ -87,7 +100,7 @@ export async function normalizeNavigation(route: Page) {
   const ordered = links(route.sidebar);
   const current = ordered.findIndex((link) => link.isCurrent);
   route.pagination = {
-    prev: pageLink(current > 0 ? ordered[current - 1] : undefined, route.entry.data.prev),
-    next: pageLink(current === -1 ? undefined : ordered[current + 1], route.entry.data.next),
+    prev: pageLink(current > 0 ? ordered[current - 1] : undefined, route.entry.data.prev, base),
+    next: pageLink(current === -1 ? undefined : ordered[current + 1], route.entry.data.next, base),
   };
 }

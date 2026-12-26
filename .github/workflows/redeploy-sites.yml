@@ -39,7 +39,10 @@ jobs:
           trap 'printf "\nDispatch or preflight failed. See job log.\n" >> "$GITHUB_STEP_SUMMARY"' ERR
           branch="$(gh api "repos/$REPOSITORY" --jq .default_branch)"
           state="$(gh api "repos/$REPOSITORY/actions/workflows/$WORKFLOW" --jq .state)"
-          [[ "$state" == active ]]
+          if [[ "$state" != active ]]; then
+            printf 'Workflow %s is not active (state: %s).\n' "$WORKFLOW" "$state" >&2
+            exit 1
+          fi
           if [[ "$DRY_RUN" == true ]]; then
             printf 'Dry run: %s on %s\n' "$WORKFLOW" "$branch" >> "$GITHUB_STEP_SUMMARY"
           else
