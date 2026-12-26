@@ -39,7 +39,7 @@ function render(tree: Node[], collator: Intl.Collator): Item[] {
 
 function withBase(href: string, base: string): string {
   if (!base || !href.startsWith('/') || href.startsWith('//')) return href;
-  if (href === base || href.startsWith(base + '/')) return href;
+  if (href === base || href.startsWith(base + '/') || href.startsWith(base + '?') || href.startsWith(base + '#')) return href;
   return base + href;
 }
 
