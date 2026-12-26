@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
-import { copyFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, existsSync, lstatSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkAssetCollisions, requireHomepage, files, website } from './scripts/website.mjs';
@@ -18,6 +18,8 @@ const nativeLocales = multilingual
 export default defineConfig({
   site: input.site?.origin,
   base: input.base,
+  // Intentionally nonexistent on build to disable Astro's default public copy;
+  // assets are verified for collisions and copied in astro:build:done instead.
   publicDir: dev ? input.publicDir : './src/empty-public',
   vite: {
     resolve: {
@@ -35,7 +37,7 @@ export default defineConfig({
       filter: (value) => {
         const path = new URL(value).pathname.slice(input.base === "/" ? 1 : input.base.length + 1);
         const page = fileURLToPath(new URL("./dist/" + path + (path.endsWith("/") || !path ? "index.html" : ""), import.meta.url));
-        return !existsSync(page) || !/<meta name="robots" content="noindex"/.test(readFileSync(page, "utf8"));
+        return !(existsSync(page) && lstatSync(page).isFile()) || !/<meta name="robots" content="noindex"/.test(readFileSync(page, "utf8"));
       },
     }),
     starlight({
@@ -56,7 +58,7 @@ export default defineConfig({
       hooks: {
         'astro:build:done': ({ dir }) => {
           const output = fileURLToPath(dir);
-          const assets = files(input.publicDir);
+          const assets = input.assets;
           const generated = files(output);
           requireHomepage(generated);
           checkAssetCollisions(generated, assets);

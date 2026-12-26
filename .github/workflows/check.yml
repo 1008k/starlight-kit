@@ -73,3 +73,16 @@ jobs:
           grep -Fq 'href="/bilingual/en/recipes/first/"' dist/en/guide/index.html
           if grep -Fq 'href="/bilingual/en/reference/"' dist/en/guide/index.html; then exit 1; fi
           test -f dist/demo/example.json
+      - name: Build single-page example with happas brand
+        env:
+          KIT_SITE: https://docs.example.com
+          KIT_BASE: /
+          KIT_REPOSITORY: example/happas
+          KIT_WEBSITE: ${{ runner.temp }}/happas/website
+        run: |
+          mkdir -p "$(dirname "$KIT_WEBSITE")"
+          cp -R examples/single/website "$KIT_WEBSITE"
+          printf '{"brand":"happas"}\n' > "$KIT_WEBSITE/site.json"
+          bun run build
+          grep -Eq '<img[^>]*>' dist/index.html
+          grep -rlq -- '--happas-motion-duration' dist/_astro/*.css

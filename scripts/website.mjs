@@ -14,18 +14,30 @@ export function files(root, prefix = '') {
   });
 }
 
+function isHiddenPath(path) {
+  return path.split(sep).some((part) => part.startsWith('.'));
+}
+
+const allowedSiteKeys = new Set(['title', 'brand', 'logo']);
+
 export function website(env = process.env) {
   const root = resolve(env.KIT_WEBSITE ?? join(kit, 'examples/single/website'));
-  if (lstatSync(root).isSymbolicLink()) throw new Error('Website root cannot be a symlink');
+  if (!existsSync(root)) throw new Error('Website directory does not exist: ' + root);
+  const rootStat = lstatSync(root);
+  if (rootStat.isSymbolicLink()) throw new Error('Website root cannot be a symlink');
+  if (!rootStat.isDirectory()) throw new Error('Website root must be a directory: ' + root);
   const content = join(root, 'content');
   const publicDir = join(root, 'public');
   const pages = files(content).filter((path) => /\.(md|mdx)$/.test(path) && !path.split(sep).some((part) => part.startsWith('_') || part.startsWith('.')));
   if (!pages.length) throw new Error('No Markdown or MDX pages in ' + content);
-  const assets = files(publicDir);
+  const assets = files(publicDir).filter((path) => !isHiddenPath(path));
   const configPath = join(root, 'site.json');
   if (existsSync(configPath) && !lstatSync(configPath).isFile()) throw new Error('site.json must be a regular file');
   const config = existsSync(configPath) ? JSON.parse(readFileSync(configPath, 'utf8')) : {};
   if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('site.json must be an object');
+  for (const key of Object.keys(config)) {
+    if (!allowedSiteKeys.has(key)) throw new Error('Unknown key in site.json: ' + key);
+  }
   const repository = env.KIT_REPOSITORY ?? env.GITHUB_REPOSITORY;
   if (repository && !/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid KIT_REPOSITORY');
   if (config.title !== undefined && (typeof config.title !== 'string' || !config.title.trim())) throw new Error('title must be a non-empty string');
@@ -33,7 +45,9 @@ export function website(env = process.env) {
   let logo;
   if (config.logo !== undefined) {
     if (typeof config.logo !== 'string' || isAbsolute(config.logo) || !assets.includes(config.logo.split('/').join(sep))) throw new Error('logo must identify a regular file in website/public');
-    logo = './' + relative(kit, join(publicDir, config.logo)).split(sep).join('/');
+    const logoPath = join(publicDir, config.logo);
+    const rel = relative(kit, logoPath).split(sep).join('/');
+    logo = isAbsolute(rel) ? logoPath : rel.startsWith('.') ? rel : './' + rel;
   } else if (config.brand === 'happas') {
     logo = './src/happas.webp';
   }

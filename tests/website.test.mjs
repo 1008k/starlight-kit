@@ -1,5 +1,21 @@
 import { expect, test } from 'bun:test';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { checkAssetCollisions, requireHomepage, website } from '../scripts/website.mjs';
+
+function withTempWebsite(setup, run) {
+  const base = mkdtempSync(join(tmpdir(), 'starlight-kit-test-'));
+  try {
+    const root = join(base, 'website');
+    mkdirSync(join(root, 'content'), { recursive: true });
+    writeFileSync(join(root, 'content', 'index.md'), '---\ntitle: Test\n---\n');
+    setup(root, base);
+    run(root, base);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
 
 test('minimal fixture needs no settings file', () => {
   expect(website({ KIT_REPOSITORY: 'example/sample' }).title).toBe('sample');
@@ -20,4 +36,64 @@ test('public files cannot overwrite generated files or directories', () => {
 test('requires the generated Japanese homepage, not a nested or public index', () => {
   expect(() => requireHomepage(['en/index.html', 'guide/index.html'])).toThrow('Missing generated homepage');
   expect(() => requireHomepage(['index.html'])).not.toThrow();
+});
+
+test('validates website root existence, type, and symlink rejection', () => {
+  withTempWebsite((root, base) => {
+    const file = join(base, 'not-a-dir');
+    writeFileSync(file, 'hello');
+    const link = join(base, 'linked-website');
+    symlinkSync(root, link);
+
+    expect(() => website({ KIT_WEBSITE: join(base, 'missing') })).toThrow('does not exist');
+    expect(() => website({ KIT_WEBSITE: file })).toThrow('must be a directory');
+    expect(() => website({ KIT_WEBSITE: link })).toThrow('symlink');
+  }, () => {});
+});
+
+test('excludes hidden files and directories from public assets', () => {
+  withTempWebsite((root) => {
+    mkdirSync(join(root, 'public', '.hidden'), { recursive: true });
+    mkdirSync(join(root, 'public', 'assets'), { recursive: true });
+    writeFileSync(join(root, 'public', '.DS_Store'), '');
+    writeFileSync(join(root, 'public', '.hidden', 'secret.txt'), 'x');
+    writeFileSync(join(root, 'public', 'assets', 'ok.txt'), 'ok');
+    writeFileSync(join(root, 'site.json'), JSON.stringify({ logo: '.hidden/secret.txt' }));
+  }, (root) => {
+    expect(() => website({ KIT_WEBSITE: root })).toThrow('logo must identify a regular file');
+    writeFileSync(join(root, 'site.json'), JSON.stringify({ logo: 'assets/ok.txt' }));
+    const info = website({ KIT_WEBSITE: root });
+    expect(info.assets).toEqual([join('assets', 'ok.txt')]);
+    expect(info.logo.startsWith('./../')).toBe(false);
+  });
+});
+
+test('validates site.json fields and rejects unknown keys', () => {
+  withTempWebsite((root) => {
+    writeFileSync(join(root, 'site.json'), JSON.stringify([]));
+  }, (root) => {
+    expect(() => website({ KIT_WEBSITE: root })).toThrow('must be an object');
+    writeFileSync(join(root, 'site.json'), JSON.stringify({ ttle: 'typo' }));
+    expect(() => website({ KIT_WEBSITE: root })).toThrow('Unknown key in site.json: ttle');
+    writeFileSync(join(root, 'site.json'), JSON.stringify({ title: '   ' }));
+    expect(() => website({ KIT_WEBSITE: root })).toThrow('non-empty string');
+    writeFileSync(join(root, 'site.json'), JSON.stringify({ brand: 'other' }));
+    expect(() => website({ KIT_WEBSITE: root })).toThrow('happas or none');
+    writeFileSync(join(root, 'site.json'), JSON.stringify({ logo: 'missing.svg' }));
+    expect(() => website({ KIT_WEBSITE: root })).toThrow('logo must identify a regular file');
+  });
+});
+
+test('uses default happas logo and allows overriding it', () => {
+  withTempWebsite((root) => {
+    mkdirSync(join(root, 'public'), { recursive: true });
+    writeFileSync(join(root, 'public', 'custom.svg'), '<svg></svg>');
+    writeFileSync(join(root, 'site.json'), JSON.stringify({ brand: 'happas' }));
+  }, (root) => {
+    expect(website({ KIT_WEBSITE: root }).logo).toBe('./src/happas.webp');
+    writeFileSync(join(root, 'site.json'), JSON.stringify({ brand: 'happas', logo: 'custom.svg' }));
+    const customLogo = website({ KIT_WEBSITE: root }).logo;
+    expect(customLogo.endsWith('public/custom.svg')).toBe(true);
+    expect(customLogo.startsWith('./../')).toBe(false);
+  });
 });
