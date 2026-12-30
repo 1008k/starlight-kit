@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 const kit = fileURLToPath(new URL('../', import.meta.url));
 export function files(root, prefix = '') {
   if (!existsSync(root)) return [];
-  if (lstatSync(root).isSymbolicLink()) throw new Error('Symlink is not allowed: ' + root);
+  const stat = lstatSync(root);
+  if (stat.isSymbolicLink()) throw new Error('Symlink is not allowed: ' + root);
+  if (!stat.isDirectory()) throw new Error('Expected a directory: ' + root);
   return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
     const path = join(prefix, entry.name);
     if (entry.isDirectory()) return files(join(root, entry.name), path);
@@ -39,7 +41,7 @@ export function website(env = process.env) {
     if (!allowedSiteKeys.has(key)) throw new Error('Unknown key in site.json: ' + key);
   }
   const repository = env.KIT_REPOSITORY ?? env.GITHUB_REPOSITORY;
-  if (repository && !/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid KIT_REPOSITORY');
+  if (repository && (!/^[\w.-]+\/[\w.-]+$/.test(repository) || repository.split('/').some((part) => part === '.' || part === '..'))) throw new Error('Invalid KIT_REPOSITORY');
   if (config.title !== undefined && (typeof config.title !== 'string' || !config.title.trim())) throw new Error('title must be a non-empty string');
   if (config.brand !== undefined && config.brand !== 'happas' && config.brand !== 'none') throw new Error('brand must be happas or none');
   let logo;

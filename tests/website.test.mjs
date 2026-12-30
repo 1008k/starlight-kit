@@ -97,3 +97,27 @@ test('uses default happas logo and allows overriding it', () => {
     expect(customLogo.startsWith('./../')).toBe(false);
   });
 });
+
+test('rejects non-directory content or public paths', () => {
+  const base = mkdtempSync(join(tmpdir(), 'starlight-kit-test-'));
+  try {
+    const badContent = join(base, 'bad-content');
+    mkdirSync(badContent, { recursive: true });
+    writeFileSync(join(badContent, 'content'), 'not a dir');
+    expect(() => website({ KIT_WEBSITE: badContent })).toThrow('Expected a directory');
+
+    const badPublic = join(base, 'bad-public');
+    mkdirSync(join(badPublic, 'content'), { recursive: true });
+    writeFileSync(join(badPublic, 'content', 'index.md'), '---\ntitle: Test\n---\n');
+    writeFileSync(join(badPublic, 'public'), 'not a dir');
+    expect(() => website({ KIT_WEBSITE: badPublic })).toThrow('Expected a directory');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('rejects dot and dotdot segments in KIT_REPOSITORY', () => {
+  expect(() => website({ KIT_REPOSITORY: 'owner/..' })).toThrow('Invalid KIT_REPOSITORY');
+  expect(() => website({ KIT_REPOSITORY: './repo' })).toThrow('Invalid KIT_REPOSITORY');
+  expect(() => website({ KIT_REPOSITORY: '../repo' })).toThrow('Invalid KIT_REPOSITORY');
+});

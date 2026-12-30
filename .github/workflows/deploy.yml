@@ -63,8 +63,6 @@ jobs:
           PUBLISH_PATHS: ${{ inputs.publish-paths }}
         shell: bash
         run: |
-          head_sha="$(git rev-parse HEAD)"
-          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then exit 0; fi
           paths=()
           while IFS= read -r path; do
             [[ -n "$path" ]] || continue
@@ -76,6 +74,8 @@ jobs:
             esac
             paths+=("$path")
           done <<< "$PUBLISH_PATHS"
+          head_sha="$(git rev-parse HEAD)"
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then exit 0; fi
           if (( ${#paths[@]} == 0 )) || ! git merge-base --is-ancestor "$GITHUB_SHA" "$head_sha" ||
             ! git --literal-pathspecs diff --quiet --no-ext-diff "$GITHUB_SHA" "$head_sha" -- "$CONTENT_DIR" "${paths[@]}"; then
             printf '%s\n' 'This build has been superseded. Run the latest workflow to publish.' >&2
