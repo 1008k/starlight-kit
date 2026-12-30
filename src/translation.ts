@@ -2,11 +2,25 @@ import { getCollection } from 'astro:content';
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { normalizeNavigation } from './navigation';
 
+type DocEntry = Awaited<ReturnType<typeof getCollection<'docs'>>>[number];
+let publishedDocsCache: Promise<Map<string, DocEntry>> | undefined;
+
+async function publishedDocsById() {
+  if (!publishedDocsCache) {
+    publishedDocsCache = getCollection('docs', ({ data }) => !data.draft)
+      .then((entries) => new Map(entries.map((entry) => [entry.id, entry])));
+  }
+  return publishedDocsCache;
+}
+
 export async function findCounterpart(route: { id: string; locale?: string }) {
   const english = route.locale === 'en';
   const slug = english ? route.id.replace(/^en(?:\/|$)/, '') : route.id;
   const id = english ? slug || 'index' : slug ? 'en/' + slug : 'en';
-  const [entry] = await getCollection('docs', ({ id: candidate, data }) => candidate === id && (!import.meta.env.PROD || !data.draft));
+  if (import.meta.env.PROD) {
+    return (await publishedDocsById()).get(id);
+  }
+  const [entry] = await getCollection('docs', ({ id: candidate }) => candidate === id);
   return entry;
 }
 

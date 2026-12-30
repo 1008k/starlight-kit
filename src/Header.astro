@@ -21,6 +21,10 @@ const { hasSidebar } = Astro.locals.starlightRoute;
     height: 100%;
   }
 
+  .splash-header > :empty {
+    display: none;
+  }
+
   @media (min-width: 50rem) {
     .splash-header {
       display: contents;
