@@ -50,6 +50,18 @@ export default defineConfig({
       } } : {}),
       ...(input.logo ? { logo: { src: input.logo } } : {}),
       ...(input.brand === 'happas' ? { customCss: ['./src/happas.css'] } : {}),
+      ...(input.accent ? { head: [{ tag: 'style', content: `
+:root, ::backdrop {
+  --sl-color-accent-low: color-mix(in srgb, ${input.accent} 20%, #000);
+  --sl-color-accent: color-mix(in srgb, ${input.accent} 55%, #fff);
+  --sl-color-accent-high: color-mix(in srgb, ${input.accent} 25%, #fff);
+}
+:root[data-theme='light'], [data-theme='light'] ::backdrop {
+  --sl-color-accent-low: color-mix(in srgb, ${input.accent} 15%, #fff);
+  --sl-color-accent: color-mix(in srgb, ${input.accent} 45%, #000);
+  --sl-color-accent-high: color-mix(in srgb, ${input.accent} 25%, #000);
+}
+` }] } : {}),
       ...(input.repository ? { social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/' + input.repository }] } : {}),
       ...(!hasDocs ? { sidebar: [], pagefind: false, tableOfContents: false, pagination: false } : {}),
     }),
