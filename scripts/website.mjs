@@ -20,7 +20,7 @@ function isHiddenPath(path) {
   return path.split(sep).some((part) => part.startsWith('.'));
 }
 
-const allowedSiteKeys = new Set(['title', 'brand', 'logo']);
+const allowedSiteKeys = new Set(['title', 'brand', 'logo', 'accent']);
 
 export function website(env = process.env) {
   const root = resolve(env.KIT_WEBSITE ?? join(kit, 'examples/single/website'));
@@ -44,6 +44,7 @@ export function website(env = process.env) {
   if (repository && (!/^[\w.-]+\/[\w.-]+$/.test(repository) || repository.split('/').some((part) => part === '.' || part === '..'))) throw new Error('Invalid KIT_REPOSITORY');
   if (config.title !== undefined && (typeof config.title !== 'string' || !config.title.trim())) throw new Error('title must be a non-empty string');
   if (config.brand !== undefined && config.brand !== 'happas' && config.brand !== 'none') throw new Error('brand must be happas or none');
+  if (config.accent !== undefined && (typeof config.accent !== 'string' || !/^#[0-9a-f]{6}$/i.test(config.accent))) throw new Error('accent must be a six-digit HEX color');
   let logo;
   if (config.logo !== undefined) {
     if (typeof config.logo !== 'string' || isAbsolute(config.logo) || !assets.includes(config.logo.split('/').join(sep))) throw new Error('logo must identify a regular file in website/public');
@@ -57,7 +58,7 @@ export function website(env = process.env) {
   if (site && (!['http:', 'https:'].includes(site.protocol) || site.pathname !== '/' || site.search || site.hash || site.username || site.password)) throw new Error('KIT_SITE must be an HTTP(S) origin');
   const base = (env.KIT_BASE ?? '/').replace(/\/$/, '') || '/';
   if (!/^\/(?:[\w-][\w.-]*(?:\/[\w-][\w.-]*)*)?$/.test(base)) throw new Error('Invalid KIT_BASE');
-  return { root, content, publicDir, assets, pages, repository, site, base, logo, brand: config.brand, title: config.title ?? repository?.split('/')[1] ?? 'Starlight Kit' };
+  return { root, content, publicDir, assets, pages, repository, site, base, logo, brand: config.brand, accent: config.accent, title: config.title ?? repository?.split('/')[1] ?? 'Starlight Kit' };
 }
 
 export function requireHomepage(generated) {
