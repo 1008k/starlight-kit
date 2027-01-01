@@ -62,11 +62,12 @@ Kitは共通ヘッダー、検索、言語切替、明暗を受け持つ。製�
 {
   "title": "Example Product",
   "brand": "none",
-  "logo": "assets/logo.svg"
+  "logo": "assets/logo.svg",
+  "accent": "#FFA2A7"
 }
 ```
 
-省略時はリポジトリ名と標準の見た目を使う。 `brand: "happas"` を選ぶと共通配色と既定ロゴが適用され、`logo` があれば既定ロゴより優先する。公開可能な入力と制約は[仕様書](docs/project-spec.md#製品側の対応条件)を参照する。
+省略時はリポジトリ名と標準の見た目を使う。 `brand: "happas"` を選ぶと共通配色と既定ロゴが適用され、`logo` があれば既定ロゴより優先する。`accent` は任意の6桁HEXカラーで、明暗それぞれのアクセント配色を生成する。`brand` のアクセントより優先する。公開可能な入力と制約は[仕様書](docs/project-spec.md#製品側の対応条件)を参照する。
 
 ## ローカルで確認
 
