@@ -1,0 +1,91 @@
+---
+title: コンポーネント
+---
+
+import { Aside, Badge, Card, CardGrid, LinkCard, LinkButton, Tabs, TabItem, Steps, FileTree } from '@astrojs/starlight/components';
+
+日本語と English、数字 123、**強調**、`inline code`、[ページ内リンク](#cards) の表示を確認します。
+
+## Cards
+
+<CardGrid>
+  <Card title="はじめに" icon="rocket">製品の導入方法と基本的な使い方を紹介します。</Card>
+  <Card title="リファレンス">設定項目とAPIの詳細を確認できます。</Card>
+  <LinkCard title="タブ" href="#tabs" description="タブの表示と操作を確認します。" />
+  <LinkCard title="コード例" href="#code" />
+</CardGrid>
+
+## Asides
+
+<Aside type="note">通常の補足情報です。</Aside>
+<Aside type="tip">便利な使い方を紹介します。</Aside>
+<Aside type="caution">設定を変更する前に確認してください。</Aside>
+<Aside type="danger">この操作は元に戻せません。</Aside>
+
+## Buttons and badges
+
+<LinkButton href="#code" icon="right-arrow">コードを見る</LinkButton>
+<LinkButton href="#cards" variant="secondary">カードを見る</LinkButton>
+<LinkButton href="#tabs" variant="minimal">タブを見る</LinkButton>
+
+<Badge text="Stable" variant="success" /> <Badge text="Beta" variant="caution" /> <Badge text="New" />
+
+## Tabs
+
+<Tabs>
+  <TabItem label="Bun">
+
+    ```sh
+    bun install
+    ```
+
+  </TabItem>
+  <TabItem label="npm">
+
+    ```sh
+    npm install
+    ```
+
+  </TabItem>
+</Tabs>
+
+## Steps and file tree
+
+<Steps>
+
+1. 設定ファイルを用意する。
+2. ビルドを実行する。
+3. ブラウザで表示を確認する。
+
+</Steps>
+
+<FileTree>
+
+- website/
+  - content/
+    - index.md
+    - guide.mdx
+  - public/
+    - logo.svg
+  - site.json
+
+</FileTree>
+
+## Code
+
+```js title="example.js"
+const message = 'Hello, Starlight!';
+console.log(message);
+```
+
+## Table and details
+
+| 設定 | 既定値 | 説明 |
+| --- | --- | --- |
+| brand | none | 共通テーマ |
+| title | repository | 表示名 |
+
+<details>
+  <summary>詳細を表示</summary>
+  開閉時の余白、境界線、アニメーションを確認します。
+</details>
