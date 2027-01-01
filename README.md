@@ -93,6 +93,8 @@ KIT_WEBSITE=/absolute/path/to/product/website \
 
 独自ドメインの直下なら `KIT_SITE=https://docs.example.com`、`KIT_BASE=/` にする。出力は `dist/`。製品の代わりに `examples/single/website` 、`examples/bilingual-landing/website` または `examples/bilingual/website` を指定すれば同じ手順で試せる。
 
+標準コンポーネントの表示確認には `examples/showcase/website` を指定する。既定はhappasテーマ。標準との比較はローカルの `site.json` の `brand` を `none` に変更してプレビューを再起動する。明暗、狭い画面、キーボード操作も確認する。
+
 依存更新PRでは `update-lockfile` ラベルを付けると、Bunで `bun.lock` を再生成し、差分があればコミットして検証を起動する。同一リポジトリの非mainブランチに限る。
 
 ## GitHub Pagesへ接続
