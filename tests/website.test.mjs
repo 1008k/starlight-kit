@@ -121,3 +121,16 @@ test('rejects dot and dotdot segments in KIT_REPOSITORY', () => {
   expect(() => website({ KIT_REPOSITORY: './repo' })).toThrow('Invalid KIT_REPOSITORY');
   expect(() => website({ KIT_REPOSITORY: '../repo' })).toThrow('Invalid KIT_REPOSITORY');
 });
+
+test('accepts optional HEX accent and rejects invalid colors', () => {
+  expect(website({}).accent).toBeUndefined();
+  withTempWebsite(() => {}, (root) => {
+    const path = join(root, 'site.json');
+    writeFileSync(path, JSON.stringify({ brand: 'happas', accent: '#FFA2A7' }));
+    expect(website({ KIT_WEBSITE: root }).accent).toBe('#FFA2A7');
+    for (const accent of ['red', '#abc', '#123456;}', 123]) {
+      writeFileSync(path, JSON.stringify({ accent }));
+      expect(() => website({ KIT_WEBSITE: root })).toThrow('accent must be a six-digit HEX color');
+    }
+  });
+});
