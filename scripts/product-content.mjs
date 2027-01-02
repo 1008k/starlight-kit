@@ -1,15 +1,33 @@
 import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
-const versionHeading = /^## (\d+\.\d+\.\d+(?:-[\w.-]+)?)[ \t]*\r?$/gm;
-const versionLikeHeading = /^## (?:v|\[)?\d+\.\d+/gm;
+const versionHeading = /^## (\d+\.\d+\.\d+(?:-[\w.-]+)?)[ \t]*$/;
+const versionLikeHeading = /^## (?:v|\[)?\d+\.\d+/;
+
+function mapHeadings(source, transform) {
+  let fence;
+  return source.split(/\r?\n/).map((line) => {
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) fence = undefined;
+      return line;
+    }
+    if (marker) {
+      fence = marker[1];
+      return line;
+    }
+    return transform(line);
+  }).join('\n');
+}
 
 function versions(source, path) {
-  const matched = [...source.matchAll(versionHeading)].map((match) => match[1]);
-  const candidates = [...source.matchAll(versionLikeHeading)];
-  if (matched.length !== candidates.length) {
-    throw new Error('Unsupported changelog version heading (expected "## X.Y.Z"): ' + path);
-  }
+  const matched = [];
+  mapHeadings(source, (line) => {
+    const version = line.match(versionHeading);
+    if (version) matched.push(version[1]);
+    else if (versionLikeHeading.test(line)) throw new Error('Unsupported changelog version heading (expected "## X.Y.Z"): ' + path);
+    return line;
+  });
   return matched;
 }
 
@@ -56,8 +74,10 @@ export function prepareProductContent(source, website, repository) {
     if (readdirSync(directory).some((name) => ['changelog.md', 'changelog.mdx', 'changelog'].includes(name.toLowerCase()))) {
       throw new Error('Changelog page already exists: ' + directory);
     }
-    const markdown = body.replace(/^\uFEFF?(?:\r?\n)*# .+\r?\n+/, '').replace(versionHeading, (_, version) =>
-      `## ${version}\n\n[${link}](https://github.com/${repository}/releases/tag/v${version})`);
+    const markdown = mapHeadings(body.replace(/^\uFEFF?(?:\r?\n)*# .+\r?\n+/, ''), (line) => {
+      const match = line.match(versionHeading);
+      return match ? `## ${match[1]}\n\n[${link}](https://github.com/${repository}/releases/tag/v${match[1]})` : line;
+    });
     writeFileSync(join(directory, 'changelog.md'), `---\ntitle: ${title}\nsidebar:\n  order: 100\n---\n\n${markdown}`, { flag: 'wx' });
   }
   for (const name of ['logo-icon.svg', 'logo-horizontal.svg', 'eyecatch.webp']) {

@@ -199,3 +199,18 @@ test('rejects symlinked destination directories before writing', () => {
     expect(existsSync(join(base, 'external-content', 'changelog.md'))).toBe(false);
   });
 });
+
+test('ignores version headings inside fenced examples', () => {
+  withTempWebsite((root, base) => {
+    mkdirSync(join(root, 'content', 'en'));
+    writeFileSync(join(root, 'content', 'en', 'index.md'), '---\ntitle: English\n---\n');
+    writeFileSync(join(base, 'CHANGELOG.md'), '# Changelog\n\n## 1.0.0\n\n~~~md\n## v9.9.9\n## 8.8.8\n~~~\n');
+    writeFileSync(join(base, 'CHANGELOG.ja.md'), '# 更新履歴\n\n## 1.0.0\n');
+  }, (root, base) => {
+    prepareProductContent(base, root, 'owner/product');
+    const output = readFileSync(join(root, 'content', 'en', 'changelog.md'), 'utf8');
+    expect(output).toContain('~~~md\n## v9.9.9\n## 8.8.8\n~~~');
+    expect(output).toContain('/releases/tag/v1.0.0');
+    expect(output).not.toContain('/releases/tag/v8.8.8');
+  });
+});

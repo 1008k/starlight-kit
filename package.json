@@ -5,8 +5,8 @@
   "type": "module",
   "packageManager": "bun@1.5.0",
   "scripts": {
-    "dev": "bun --bun astro dev",
-    "build": "bun --bun astro build",
+    "dev": "bun scripts/run-site.mjs dev",
+    "build": "bun scripts/run-site.mjs build",
     "test": "bun test"
   },
   "dependencies": {
