@@ -1,0 +1,40 @@
+---
+import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
+import { website } from '../scripts/website.mjs';
+
+const { repository } = website();
+const owned = repository?.split('/')[0].toLowerCase() === '1008k';
+const english = Astro.locals.starlightRoute.locale === 'en';
+const home = english ? 'https://happas.jp/en/' : 'https://happas.jp/';
+---
+<DefaultFooter />
+{owned && (
+  <footer class="operator-footer">
+    <nav aria-label={english ? 'Publisher' : '運営者'}>
+      <a href={home}>happas</a>
+      <a href={home + 'contact/'}>{english ? 'Contact' : 'お問い合わせ'}</a>
+    </nav>
+    <small>© {new Date().getUTCFullYear()} happas</small>
+  </footer>
+)}
+<style>
+  .operator-footer {
+    border-top: 1px solid var(--sl-color-gray-5);
+    margin-top: 2rem;
+    padding-block: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  a { color: inherit; }
+  a:hover, a:focus-visible { color: var(--sl-color-text-accent); }
+</style>

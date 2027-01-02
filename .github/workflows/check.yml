@@ -94,7 +94,7 @@ jobs:
         env:
           KIT_SITE: https://docs.example.com
           KIT_BASE: /
-          KIT_REPOSITORY: example/conventions
+          KIT_REPOSITORY: 1008k/conventions
           KIT_WEBSITE: ${{ runner.temp }}/conventions/website
         run: |
           source="$(dirname "$KIT_WEBSITE")"
@@ -105,3 +105,6 @@ jobs:
           bun run build
           grep -Fq '/releases/tag/v1.0.0' dist/changelog/index.html
           test -f dist/assets/logo-icon.svg
+          grep -Fq 'href="/assets/logo-icon.svg"' dist/index.html
+          grep -Fq 'href="https://happas.jp/contact/"' dist/index.html
+          grep -Fq 'landing-navigation' dist/index.html

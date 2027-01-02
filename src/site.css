@@ -1,0 +1,9 @@
+/* Raw HTML hero images do not receive Astro's responsive image sizing. */
+.hero > .hero-html {
+  min-inline-size: 0;
+}
+.hero > .hero-html img {
+  max-inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+}
