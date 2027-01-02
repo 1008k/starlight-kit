@@ -5,9 +5,10 @@
   "type": "module",
   "packageManager": "bun@1.5.0",
   "scripts": {
-    "dev": "bun scripts/run-site.mjs dev",
+    "dev": "bun --bun astro dev",
     "build": "bun scripts/run-site.mjs build",
-    "test": "bun test"
+    "test": "bun test",
+    "preview": "bun --bun astro preview"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

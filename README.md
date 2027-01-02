@@ -83,7 +83,7 @@ Starlight Kitを取得し、使うリビジョンに揃える。Bunは基盤の 
 bun install --frozen-lockfile
 ```
 
-日々のプレビューでは、同じディレクトリから製品の `website/` を指定する。入力は起動時に一時ディレクトリへコピーするため、既存のcontent内ファイルの編集は一時入力へ反映する。ファイルの追加・削除、content外のコンポーネント、公開素材、設定、更新履歴の変更はプレビューを再起動する。MDXの相対importはwebsite内で完結させる。前処理済み入力では `KIT_PRODUCT` に共通素材・更新履歴のあるディレクトリを指定できる。
+日々の編集はAstro標準のdevサーバーで確認する。製品のwebsiteを直接参照し、共通素材と更新履歴の自動取り込みはビルド時に行う。構成変更時はdevサーバーを再起動する。MDXの相対importはwebsite内で完結させる。前処理済み入力では `KIT_PRODUCT` に共通素材・更新履歴のあるディレクトリを指定できる。
 
 ```sh
 KIT_WEBSITE=/absolute/path/to/product/website KIT_REPOSITORY=owner/product bun run dev
@@ -97,7 +97,7 @@ KIT_WEBSITE=/absolute/path/to/product/website \
   KIT_BASE=/product bun run build
 ```
 
-独自ドメインの直下なら `KIT_SITE=https://docs.example.com`、`KIT_BASE=/` にする。出力は `dist/`。製品の代わりに `examples/single/website` 、`examples/bilingual-landing/website` または `examples/bilingual/website` を指定すれば同じ手順で試せる。
+独自ドメインの直下なら `KIT_SITE=https://docs.example.com`、`KIT_BASE=/` にする。出力は `dist/`。生成済みサイトは同じ `KIT_WEBSITE`、`KIT_SITE`、`KIT_BASE` を指定して `bun run preview` で確認する。製品の代わりに `examples/single/website` 、`examples/bilingual-landing/website` または `examples/bilingual/website` を指定すれば同じ手順で試せる。
 
 標準コンポーネントの表示確認には `examples/showcase/website` を指定する。既定はhappasテーマ。標準との比較はローカルの `site.json` の `brand` を `none` に変更してプレビューを再起動する。明暗、狭い画面、キーボード操作も確認する。
 
