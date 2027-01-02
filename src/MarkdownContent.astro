@@ -9,8 +9,9 @@ function links(items: Item[]): Link[] {
   return items.flatMap((item) => item.type === 'link' ? [item] : links(item.entries));
 }
 const home = route.id === '' || route.id === 'en';
+const notFound = import.meta.env.BASE_URL.replace(/\/$/, '') + (route.locale === 'en' ? '/en/404' : '/404');
 const items = home && route.entry.data.template === 'splash'
-  ? links(route.sidebar).filter((item) => !item.isCurrent && item.href !== route.siteTitleHref && !/\/404\/?$/.test(item.href))
+  ? links(route.sidebar).filter((item) => !item.isCurrent && item.href !== route.siteTitleHref && item.href.replace(/\/$/, '') !== notFound)
   : [];
 ---
 {items.length > 0 && (
