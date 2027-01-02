@@ -45,7 +45,7 @@ function assertRealDirectory(path) {
 }
 
 export function prepareProductContent(source, website, repository) {
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repository) || repository.split('/').some((part) => part === '.' || part === '..')) throw new Error('Invalid repository');
+  if (repository && (!/^[\w.-]+\/[\w.-]+$/.test(repository) || repository.split('/').some((part) => part === '.' || part === '..'))) throw new Error('Invalid repository');
   for (const path of [
     website,
     join(website, 'content'),
@@ -76,7 +76,7 @@ export function prepareProductContent(source, website, repository) {
     }
     const markdown = mapHeadings(body.replace(/^\uFEFF?(?:\r?\n)*# .+\r?\n+/, ''), (line) => {
       const match = line.match(versionHeading);
-      return match ? `## ${match[1]}\n\n[${link}](https://github.com/${repository}/releases/tag/v${match[1]})` : line;
+      return match && repository ? `## ${match[1]}\n\n[${link}](https://github.com/${repository}/releases/tag/v${match[1]})` : line;
     });
     writeFileSync(join(directory, 'changelog.md'), `---\ntitle: ${title}\nsidebar:\n  order: 100\n---\n\n${markdown}`, { flag: 'wx' });
   }

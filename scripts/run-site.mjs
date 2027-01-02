@@ -12,7 +12,7 @@ const source = resolve(process.env.KIT_PRODUCT ?? dirname(input.root));
 const staged = mkdtempSync(join(tmpdir(), 'starlight-kit-'));
 try {
   cpSync(input.root, staged, { recursive: true, verbatimSymlinks: true });
-  prepareProductContent(source, staged, input.repository ?? 'example/product');
+  prepareProductContent(source, staged, input.repository);
   const child = Bun.spawn([process.execPath, '--bun', 'astro', mode, ...process.argv.slice(3)], {
     cwd: fileURLToPath(new URL('../', import.meta.url)),
     env: { ...process.env, KIT_WEBSITE: staged },
