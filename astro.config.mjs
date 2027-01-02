@@ -11,6 +11,9 @@ const dev = process.argv.includes('dev');
 const multilingual = input.pages.some((path) => /^en[/\\]/.test(path));
 // A translated landing is not a separate documentation page.
 const hasDocs = input.pages.some((path) => !/^(?:en[/\\])?(?:index|404)\.mdx?$/.test(path));
+const image = input.site && input.assets.includes(join('assets', 'eyecatch.webp'))
+  ? new URL(input.base.replace(/\/$/, '') + '/assets/eyecatch.webp', input.site).href
+  : undefined;
 const nativeLocales = multilingual
   ? { defaultLocale: 'root', locales: { root: { label: '日本語', lang: 'ja' }, en: { label: 'English', lang: 'en' } } }
   : { defaultLocale: 'root', locales: { root: { label: '日本語', lang: 'ja' } } };
@@ -50,7 +53,9 @@ export default defineConfig({
       } } : {}),
       ...(input.logo ? { logo: { src: input.logo } } : {}),
       ...(input.brand === 'happas' ? { customCss: ['./src/happas.css'] } : {}),
-      ...(input.accent ? { head: [{ tag: 'style', content: `
+      head: [
+        ...(image ? [{ tag: 'meta', attrs: { property: 'og:image', content: image } }, { tag: 'meta', attrs: { name: 'twitter:image', content: image } }] : []),
+        ...(input.accent ? [{ tag: 'style', content: `
 :root, ::backdrop {
   --sl-color-accent-low: color-mix(in srgb, ${input.accent} 20%, #000);
   --sl-color-accent: color-mix(in srgb, ${input.accent} 55%, #fff);
@@ -61,7 +66,8 @@ export default defineConfig({
   --sl-color-accent: color-mix(in srgb, ${input.accent} 45%, #000);
   --sl-color-accent-high: color-mix(in srgb, ${input.accent} 25%, #000);
 }
-` }] } : {}),
+` }] : []),
+      ],
       ...(input.repository ? { social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/' + input.repository }] } : {}),
       ...(!hasDocs ? { sidebar: [], pagefind: false, tableOfContents: false, pagination: false } : {}),
     }),
