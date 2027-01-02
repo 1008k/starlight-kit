@@ -12,7 +12,7 @@ function mapHeadings(source, transform) {
       if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) fence = undefined;
       return line;
     }
-    if (marker) {
+    if (marker && (marker[1][0] === '~' || !marker[2].includes('`'))) {
       fence = marker[1];
       return line;
     }
@@ -55,6 +55,8 @@ export function prepareProductContent(source, website, repository) {
   ]) {
     assertRealDirectory(path);
   }
+  assertRealDirectory(source);
+  assertRealDirectory(join(source, 'assets'));
   const en = join(source, 'CHANGELOG.md');
   const ja = join(source, 'CHANGELOG.ja.md');
   const english = optionalFile(en) ? readFileSync(en, 'utf8') : undefined;

@@ -71,7 +71,7 @@ Kitは共通ヘッダー、検索、言語切替、明暗を受け持つ。製�
 
 ### 共通素材と更新履歴
 
-製品ルートの `assets/logo-icon.svg`、`assets/logo-horizontal.svg`、`assets/eyecatch.webp` と `CHANGELOG.md`（英語）、`CHANGELOG.ja.md`（日本語）を任意で置く。ローカル・CIともに公開用の一時ディレクトリに素材を取り込み、対応言語のトップがある場合に更新履歴を生成する。明示した公開素材を優先し、ロゴ設定がなければ公開素材のlogo-icon.svgを使う。公開URLが指定されている場合、公開素材のeyecatch.webpを既定のOGP・Twitter画像に使う。日英の履歴がある場合はバージョン見出しを揃える。バージョン見出しは `## X.Y.Z`（任意のプレリリース識別子付き）形式とし、リリースへのリンクはv付きタグを前提とする。更新履歴内のリンクや画像は絶対URLを使い、製品ルート基準の相対パスは扱わない。
+製品ルートの `assets/logo-icon.svg`、`assets/logo-horizontal.svg`、`assets/eyecatch.webp` と `CHANGELOG.md`（英語）、`CHANGELOG.ja.md`（日本語）を任意で置く。ローカル・CIともに公開用の一時ディレクトリに素材を取り込み、対応言語のトップがある場合に更新履歴を生成する。明示した公開素材を優先し、明示ロゴ、happasブランドの既定ロゴ、公開素材のlogo-icon.svgの順に優先する。公開URLが指定されている場合、公開素材のeyecatch.webpを既定のOGP・Twitter画像に使う。日英の履歴がある場合はバージョン見出しを揃える。バージョン見出しは `## X.Y.Z`（任意のプレリリース識別子付き）形式とし、リリースへのリンクはv付きタグを前提とする。更新履歴内のリンクや画像は絶対URLを使い、製品ルート基準の相対パスは扱わない。
 
 前処理Artifactを渡す製品では、Artifact直下に同じ名前の履歴と素材を含める（既存のpublic素材はそのまま利用できる）。生成ページと同名の手書きページは併用しない。PR・公開の対象パスにも入力ファイルを追加する。
 
@@ -83,7 +83,7 @@ Starlight Kitを取得し、使うリビジョンに揃える。Bunは基盤の 
 bun install --frozen-lockfile
 ```
 
-日々のプレビューでは、同じディレクトリから製品の `website/` を指定する。入力は起動時に一時ディレクトリへコピーするため、既存のcontent内ファイルの編集は一時入力へ反映する。ファイルの追加・削除、公開素材、設定、更新履歴の変更はプレビューを再起動する。MDXの相対importはwebsite内で完結させる。前処理済み入力では `KIT_PRODUCT` に共通素材・更新履歴のあるディレクトリを指定できる。
+日々のプレビューでは、同じディレクトリから製品の `website/` を指定する。入力は起動時に一時ディレクトリへコピーするため、既存のcontent内ファイルの編集は一時入力へ反映する。ファイルの追加・削除、content外のコンポーネント、公開素材、設定、更新履歴の変更はプレビューを再起動する。MDXの相対importはwebsite内で完結させる。前処理済み入力では `KIT_PRODUCT` に共通素材・更新履歴のあるディレクトリを指定できる。
 
 ```sh
 KIT_WEBSITE=/absolute/path/to/product/website KIT_REPOSITORY=owner/product bun run dev

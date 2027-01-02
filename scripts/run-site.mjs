@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, rmSync, watch, lstatSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, watch, lstatSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { prepareProductContent } from './product-content.mjs';
@@ -28,13 +28,13 @@ try {
       if (!path || path.startsWith('..') || isAbsolute(path)) return;
       const target = join(staged, 'content', path);
       try {
-        // Revalidate the source tree before copying any edited file.
-        website(process.env, { preparing: true });
+        // Reject symlink traversal without rescanning unrelated inputs.
+        if (realpathSync(original) !== join(realpathSync(content), path)) return;
         const stat = lstatSync(original);
         if (!stat.isFile() || !lstatSync(target).isFile()) return;
         cpSync(original, target);
-      } catch {
-        // Structural changes require a restart, as do generated inputs.
+      } catch (error) {
+        if (error.code !== 'ENOENT') console.warn('Preview sync failed:', path, error.message);
       }
     });
   }
