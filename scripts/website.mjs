@@ -46,9 +46,10 @@ export function website(env = process.env) {
   if (config.brand !== undefined && config.brand !== 'happas' && config.brand !== 'none') throw new Error('brand must be happas or none');
   if (config.accent !== undefined && (typeof config.accent !== 'string' || !/^#[0-9a-f]{6}$/i.test(config.accent))) throw new Error('accent must be a six-digit HEX color');
   let logo;
-  if (config.logo !== undefined) {
-    if (typeof config.logo !== 'string' || isAbsolute(config.logo) || !assets.includes(config.logo.split('/').join(sep))) throw new Error('logo must identify a regular file in website/public');
-    const logoPath = join(publicDir, config.logo);
+  const logoSetting = config.logo ?? (assets.includes(join('assets', 'logo-icon.svg')) ? 'assets/logo-icon.svg' : undefined);
+  if (logoSetting !== undefined) {
+    if (typeof logoSetting !== 'string' || isAbsolute(logoSetting) || !assets.includes(logoSetting.split('/').join(sep))) throw new Error('logo must identify a regular file in website/public');
+    const logoPath = join(publicDir, logoSetting);
     const rel = relative(kit, logoPath).split(sep).join('/');
     logo = isAbsolute(rel) ? logoPath : rel.startsWith('.') ? rel : './' + rel;
   } else if (config.brand === 'happas') {

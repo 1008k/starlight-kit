@@ -134,3 +134,26 @@ test('accepts optional HEX accent and rejects invalid colors', () => {
     }
   });
 });
+
+import { prepareProductContent } from '../scripts/product-content.mjs';
+import { readFileSync } from 'node:fs';
+
+test('generates optional changelog and copies conventional assets', () => {
+  withTempWebsite((root, base) => {
+    writeFileSync(join(base, 'CHANGELOG.ja.md'), '# 更新履歴\n\n## 1.0.0\n\n- 更新\n');
+    mkdirSync(join(base, 'assets'));
+    writeFileSync(join(base, 'assets', 'logo-icon.svg'), '<svg/>');
+  }, (root, base) => {
+    prepareProductContent(base, root, 'owner/product');
+    expect(readFileSync(join(root, 'content', 'changelog.md'), 'utf8')).toContain('/releases/tag/v1.0.0');
+    expect(website({ KIT_WEBSITE: root }).logo).toContain('logo-icon.svg');
+    expect(() => prepareProductContent(base, root, 'owner/product')).toThrow('already exists');
+  });
+});
+
+test('rejects mismatched bilingual changelog versions', () => {
+  withTempWebsite((root, base) => {
+    writeFileSync(join(base, 'CHANGELOG.md'), '# Changelog\n\n## 2.0.0\n');
+    writeFileSync(join(base, 'CHANGELOG.ja.md'), '# 更新履歴\n\n## 1.0.0\n');
+  }, (root, base) => expect(() => prepareProductContent(base, root, 'owner/product')).toThrow('must match'));
+});

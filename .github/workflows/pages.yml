@@ -86,7 +86,16 @@ jobs:
               exit 1
             fi
           fi
-          export KIT_WEBSITE="$website"
+          # Work on a disposable copy; never modify the product source.
+          if [[ -n "$CONTENT_ARTIFACT" ]]; then
+            source="$website"
+          else
+            source="$product"
+          fi
+          staged="$(mktemp -d)"
+          cp -R "$website/." "$staged/"
+          bun -e 'import { prepareProductContent } from "./scripts/product-content.mjs"; prepareProductContent(process.argv[1], process.argv[2], process.env.KIT_REPOSITORY)' "$source" "$staged"
+          export KIT_WEBSITE="$staged"
           url_parts="$(bun -e '
             const [owner, repo] = process.env.KIT_REPOSITORY.split("/");
             const host = owner.toLowerCase() + ".github.io";
