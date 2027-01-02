@@ -87,6 +87,11 @@ jobs:
             fi
           fi
           export KIT_WEBSITE="$website"
+          if [[ -n "$CONTENT_ARTIFACT" ]]; then
+            export KIT_PRODUCT="$website"
+          else
+            export KIT_PRODUCT="$product"
+          fi
           url_parts="$(bun -e '
             const [owner, repo] = process.env.KIT_REPOSITORY.split("/");
             const host = owner.toLowerCase() + ".github.io";

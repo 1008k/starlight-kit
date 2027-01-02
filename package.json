@@ -6,12 +6,14 @@
   "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "bun --bun astro dev",
-    "build": "bun --bun astro build",
-    "test": "bun test"
+    "build": "bun scripts/run-site.mjs build",
+    "test": "bun test",
+    "preview": "bun --bun astro preview"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
     "@astrojs/starlight": "0.43.4",
-    "astro": "7.5.2"
+    "astro": "7.5.2",
+    "mdast-util-from-markdown": "2.1.0"
   }
 }

@@ -67,7 +67,13 @@ Kitは共通ヘッダー、検索、言語切替、明暗を受け持つ。製�
 }
 ```
 
-省略時はリポジトリ名と標準の見た目を使う。 `brand: "happas"` を選ぶと共通配色と既定ロゴが適用され、`logo` があれば既定ロゴより優先する。`accent` は任意の6桁HEXカラーで、明暗それぞれのアクセント配色を生成する。`brand` のアクセントより優先する。公開可能な入力と制約は[仕様書](docs/project-spec.md#製品側の対応条件)を参照する。
+省略時はリポジトリ名と標準の見た目を使う。 `brand: "happas"` を選ぶと共通配色と既定ロゴが適用され、`logo` があれば既定ロゴより優先する。明示するファイルは元の `website/public/` に置く。製品ルートの既定素材は `logo` を指定せず自動取り込みに任せる。`accent` は任意の6桁HEXカラーで、明暗それぞれのアクセント配色を生成する。`brand` のアクセントより優先する。公開可能な入力と制約は[仕様書](docs/project-spec.md#製品側の対応条件)を参照する。
+
+### 共通素材と更新履歴
+
+製品ルートの `assets/logo-icon.svg`、`assets/logo-horizontal.svg`、`assets/eyecatch.webp` と `CHANGELOG.md`（英語）、`CHANGELOG.ja.md`（日本語）を任意で置く。ローカル・CIともに公開用の一時ディレクトリに素材を取り込み、対応言語のトップがある場合に更新履歴を生成する。明示した公開素材を優先し、明示ロゴ、happasブランドの既定ロゴ、公開素材のlogo-icon.svgの順に優先する。公開URLが指定されている場合、公開素材のeyecatch.webpを既定のOGP・Twitter画像に使う。日英の履歴がある場合はバージョン見出しを揃える。バージョン見出しは `## X.Y.Z`（任意のプレリリース識別子付き）形式とし、リリースへのリンクはv付きタグを前提とする。更新履歴内のリンクや画像は絶対URLを使い、製品ルート基準の相対パスは扱わない。
+
+前処理Artifactを渡す製品では、Artifact直下に同じ名前の履歴と素材を含める（既存のpublic素材はそのまま利用できる）。生成ページと同名の手書きページは併用しない。PR・公開の対象パスにも入力ファイルを追加する。
 
 ## ローカルで確認
 
@@ -77,7 +83,7 @@ Starlight Kitを取得し、使うリビジョンに揃える。Bunは基盤の 
 bun install --frozen-lockfile
 ```
 
-日々のプレビューでは、同じディレクトリから製品の `website/` を指定する。製品側のコンテンツは元の場所で編集する。最初のガイドを追加する場合など、トップ以外の文書の有無や対応言語が変わったときはプレビューを再起動する。
+日々の編集はAstro標準のdevサーバーで確認する。製品のwebsiteを直接参照し、共通素材と更新履歴の自動取り込みはビルド時に行う。構成変更時はdevサーバーを再起動する。MDXの相対importはwebsite内で完結させる。前処理済み入力では `KIT_PRODUCT` に共通素材・更新履歴のあるディレクトリを指定できる。
 
 ```sh
 KIT_WEBSITE=/absolute/path/to/product/website KIT_REPOSITORY=owner/product bun run dev
@@ -91,7 +97,7 @@ KIT_WEBSITE=/absolute/path/to/product/website \
   KIT_BASE=/product bun run build
 ```
 
-独自ドメインの直下なら `KIT_SITE=https://docs.example.com`、`KIT_BASE=/` にする。出力は `dist/`。製品の代わりに `examples/single/website` 、`examples/bilingual-landing/website` または `examples/bilingual/website` を指定すれば同じ手順で試せる。
+独自ドメインの直下なら `KIT_SITE=https://docs.example.com`、`KIT_BASE=/` にする。出力は `dist/`。生成済みサイトは同じ `KIT_WEBSITE`、`KIT_SITE`、`KIT_BASE` を指定して `bun run preview` で確認する。製品の代わりに `examples/single/website` 、`examples/bilingual-landing/website` または `examples/bilingual/website` を指定すれば同じ手順で試せる。
 
 標準コンポーネントの表示確認には `examples/showcase/website` を指定する。既定はhappasテーマ。標準との比較はローカルの `site.json` の `brand` を `none` に変更してプレビューを再起動する。明暗、狭い画面、キーボード操作も確認する。
 
@@ -107,10 +113,10 @@ KIT_WEBSITE=/absolute/path/to/product/website \
 name: Product website
 on:
   pull_request:
-    paths: ['website/**', '.github/workflows/website.yml']
+    paths: ['website/**', 'assets/**', 'CHANGELOG.md', 'CHANGELOG.ja.md', '.github/workflows/website.yml']
   push:
     branches: [main]
-    paths: ['website/**', '.github/workflows/website.yml']
+    paths: ['website/**', 'assets/**', 'CHANGELOG.md', 'CHANGELOG.ja.md', '.github/workflows/website.yml']
   workflow_dispatch:
 
 permissions: {}
@@ -133,6 +139,9 @@ jobs:
     with:
       publish-paths: |
         website
+        assets
+        CHANGELOG.md
+        CHANGELOG.ja.md
         .github/workflows/website.yml
 ```
 
