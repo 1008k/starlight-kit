@@ -47,10 +47,11 @@ export default defineConfig({
       title: input.title,
       ...nativeLocales,
       routeMiddleware: "./src/translation.ts",
-      ...(multilingual ? { components: {
+      components: {
         Header: './src/Header.astro',
-        LanguageSelect: './src/LanguageSwitch.astro',
-      } } : {}),
+        ThemeSelect: './src/Empty.astro',
+        LanguageSelect: './src/Empty.astro',
+      },
       ...(input.logo ? { logo: { src: input.logo } } : {}),
       ...(input.brand === 'happas' ? { customCss: ['./src/happas.css'] } : {}),
       head: [
