@@ -8,7 +8,7 @@ type Link = Extract<Item, { type: 'link' }>;
 function links(items: Item[]): Link[] {
   return items.flatMap((item) => item.type === 'link' ? [item] : links(item.entries));
 }
-const home = route.id === 'index' || route.id === 'en';
+const home = route.id === '' || route.id === 'en';
 const items = home && route.entry.data.template === 'splash'
   ? links(route.sidebar).filter((item) => !item.isCurrent && item.href !== route.siteTitleHref && !/\/404\/?$/.test(item.href))
   : [];
