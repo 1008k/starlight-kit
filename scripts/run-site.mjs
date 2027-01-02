@@ -1,5 +1,4 @@
 import { cpSync, mkdtempSync, rmSync, watch, lstatSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { dirname, join, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { prepareProductContent } from './product-content.mjs';
@@ -7,9 +6,9 @@ import { website } from './website.mjs';
 
 const mode = process.argv[2];
 if (!['dev', 'build'].includes(mode)) throw new Error('Expected dev or build');
-const input = website();
+const input = website(process.env, { preparing: true });
 const source = resolve(process.env.KIT_PRODUCT ?? dirname(input.root));
-const staged = mkdtempSync(join(tmpdir(), 'starlight-kit-'));
+const staged = mkdtempSync(fileURLToPath(new URL('./.staged-', import.meta.url)));
 let watcher;
 try {
   cpSync(input.root, staged, { recursive: true, verbatimSymlinks: true });
@@ -30,7 +29,7 @@ try {
       const target = join(staged, 'content', path);
       try {
         // Revalidate the source tree before copying any edited file.
-        website();
+        website(process.env, { preparing: true });
         const stat = lstatSync(original);
         if (!stat.isFile() || !lstatSync(target).isFile()) return;
         cpSync(original, target);
