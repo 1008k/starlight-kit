@@ -52,7 +52,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 `template: splash` は広い操作領域が必要な場合に使える。静的デモ内では、同じフォルダの資産を `./demo.js`、`./demo.css`、`fetch('./example.json')` のように指定する。MDXから `website/public/assets/preview.webp` を参照するなら、同様に `src={base + 'assets/preview.webp'}` とする。ホスト直下を前提とする `/demo/` などのリンクは、リポジトリ配下で壊れる。
 
-Kitは共通ヘッダー、検索、言語切替、明暗を受け持つ。製品固有のCSS・JSはそのページの部品に閉じる。製品側で別ビルドが必要なら、[Pagesへの接続](#github-pagesへ接続)の前処理から完成済み資産を渡す。
+Kitは共通ヘッダー、検索、言語切替、明暗を受け持つ。ヘッダーのユーティリティにはCorsageJSを利用し、製品側の追加設定は不要。製品固有のCSS・JSはそのページの部品に閉じる。製品側で別ビルドが必要なら、[Pagesへの接続](#github-pagesへ接続)の前処理から完成済み資産を渡す。
 
 ### 表示名・ブランド・ロゴを指定する
 

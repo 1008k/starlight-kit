@@ -49,6 +49,8 @@ jobs:
           if grep -Eq '<site-search|id="starlight__sidebar"' dist/index.html dist/en/index.html; then exit 1; fi
           grep -Eq 'class="language-switch[^"]*" href="/landing/en/"' dist/index.html
           grep -Eq 'class="language-switch[^"]*" href="/landing/"' dist/en/index.html
+          grep -Fq 'data-placement-target="#kit-utilities"' dist/index.html
+          grep -Fq 'kit-fallback' dist/index.html
           grep -Eq '<img[^>]*>' dist/index.html
           grep -Fq 'Example Product' dist/index.html
           test -f dist/assets/logo.svg
