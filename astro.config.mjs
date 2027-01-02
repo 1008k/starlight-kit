@@ -47,12 +47,14 @@ export default defineConfig({
       title: input.title,
       ...nativeLocales,
       routeMiddleware: "./src/translation.ts",
-      ...(multilingual ? { components: {
-        Header: './src/Header.astro',
-        LanguageSelect: './src/LanguageSwitch.astro',
-      } } : {}),
+      components: {
+        MarkdownContent: './src/MarkdownContent.astro',
+        Footer: './src/Footer.astro',
+        ...(multilingual ? { Header: './src/Header.astro', LanguageSelect: './src/LanguageSwitch.astro' } : {}),
+      },
+      ...(input.assets.includes(join('assets', 'logo-icon.svg')) ? { favicon: '/assets/logo-icon.svg' } : {}),
       ...(input.logo ? { logo: { src: input.logo } } : {}),
-      ...(input.brand === 'happas' ? { customCss: ['./src/happas.css'] } : {}),
+      customCss: ['./src/site.css', ...(input.brand === 'happas' ? ['./src/happas.css'] : [])],
       head: [
         ...(image ? [{ tag: 'meta', attrs: { property: 'og:image', content: image } }, { tag: 'meta', attrs: { name: 'twitter:image', content: image } }] : []),
         ...(input.accent ? [{ tag: 'style', content: `
