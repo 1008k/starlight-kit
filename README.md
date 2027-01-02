@@ -83,7 +83,7 @@ Starlight Kitを取得し、使うリビジョンに揃える。Bunは基盤の 
 bun install --frozen-lockfile
 ```
 
-日々のプレビューでは、同じディレクトリから製品の `website/` を指定する。入力は起動時に一時ディレクトリへコピーするため、製品側の編集を反映するにはプレビューを再起動する。MDXの相対importはwebsite内で完結させる。前処理済み入力では `KIT_PRODUCT` に共通素材・更新履歴のあるディレクトリを指定できる。
+日々のプレビューでは、同じディレクトリから製品の `website/` を指定する。入力は起動時に一時ディレクトリへコピーするため、既存のcontent内ファイルの編集は一時入力へ反映する。ファイルの追加・削除、公開素材、設定、更新履歴の変更はプレビューを再起動する。MDXの相対importはwebsite内で完結させる。前処理済み入力では `KIT_PRODUCT` に共通素材・更新履歴のあるディレクトリを指定できる。
 
 ```sh
 KIT_WEBSITE=/absolute/path/to/product/website KIT_REPOSITORY=owner/product bun run dev

@@ -1,6 +1,6 @@
-import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, watch, lstatSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { prepareProductContent } from './product-content.mjs';
 import { website } from './website.mjs';
@@ -10,6 +10,7 @@ if (!['dev', 'build'].includes(mode)) throw new Error('Expected dev or build');
 const input = website();
 const source = resolve(process.env.KIT_PRODUCT ?? dirname(input.root));
 const staged = mkdtempSync(join(tmpdir(), 'starlight-kit-'));
+let watcher;
 try {
   cpSync(input.root, staged, { recursive: true, verbatimSymlinks: true });
   prepareProductContent(source, staged, input.repository);
@@ -18,8 +19,29 @@ try {
     env: { ...process.env, KIT_WEBSITE: staged },
     stdin: 'inherit', stdout: 'inherit', stderr: 'inherit',
   });
+  if (mode === 'dev') {
+    // Mirror edits to existing content files; Astro handles their normal reload.
+    const content = join(input.root, 'content');
+    watcher = watch(content, { recursive: true }, (_, filename) => {
+      if (!filename) return;
+      const original = resolve(content, filename);
+      const path = relative(content, original);
+      if (!path || path.startsWith('..') || isAbsolute(path)) return;
+      const target = join(staged, 'content', path);
+      try {
+        // Revalidate the source tree before copying any edited file.
+        website();
+        const stat = lstatSync(original);
+        if (!stat.isFile() || !lstatSync(target).isFile()) return;
+        cpSync(original, target);
+      } catch {
+        // Structural changes require a restart, as do generated inputs.
+      }
+    });
+  }
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
   process.exitCode = await child.exited;
 } finally {
+  watcher?.close();
   rmSync(staged, { recursive: true, force: true });
 }
