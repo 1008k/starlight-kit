@@ -22,7 +22,7 @@ function isHiddenPath(path) {
 
 const allowedSiteKeys = new Set(['title', 'brand', 'logo', 'accent']);
 
-export function website(env = process.env, { preparing = false } = {}) {
+export function website(env = process.env) {
   const root = resolve(env.KIT_WEBSITE ?? join(kit, 'examples/single/website'));
   if (!existsSync(root)) throw new Error('Website directory does not exist: ' + root);
   const rootStat = lstatSync(root);
@@ -48,7 +48,7 @@ export function website(env = process.env, { preparing = false } = {}) {
   let logo;
   const logoSetting = config.logo ?? (config.brand !== 'happas' && assets.includes(join('assets', 'logo-icon.svg')) ? 'assets/logo-icon.svg' : undefined);
   if (logoSetting !== undefined) {
-    if (typeof logoSetting !== 'string' || isAbsolute(logoSetting) || (!preparing && !assets.includes(logoSetting.split('/').join(sep)))) throw new Error('logo must identify a regular file in website/public');
+    if (typeof logoSetting !== 'string' || isAbsolute(logoSetting) || !assets.includes(logoSetting.split('/').join(sep))) throw new Error('logo must identify a regular file in website/public');
     const logoPath = join(publicDir, logoSetting);
     const rel = relative(kit, logoPath).split(sep).join('/');
     logo = isAbsolute(rel) ? logoPath : rel.startsWith('.') ? rel : './' + rel;

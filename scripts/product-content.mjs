@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { constants, lstatSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
 const versionHeading = /^## (\d+\.\d+\.\d+(?:-[\w.-]+)?)[ \t]*$/;
@@ -32,14 +32,15 @@ function versions(source, path) {
 }
 
 function optionalFile(path) {
-  if (!existsSync(path)) return false;
-  if (!lstatSync(path).isFile()) throw new Error('Expected a regular file: ' + path);
+  const stat = lstatSync(path, { throwIfNoEntry: false });
+  if (!stat) return false;
+  if (!stat.isFile()) throw new Error('Expected a regular file: ' + path);
   return true;
 }
 
 function assertRealDirectory(path) {
-  if (!existsSync(path)) return;
-  const stat = lstatSync(path);
+  const stat = lstatSync(path, { throwIfNoEntry: false });
+  if (!stat) return;
   if (stat.isSymbolicLink()) throw new Error('Symlink is not allowed: ' + path);
   if (!stat.isDirectory()) throw new Error('Expected a directory: ' + path);
 }
@@ -86,8 +87,8 @@ export function prepareProductContent(source, website, repository) {
     const asset = join(source, 'assets', name);
     if (!optionalFile(asset)) continue;
     const target = join(website, 'public', 'assets', name);
-    if (existsSync(target)) continue;
+    if (optionalFile(target)) continue;
     mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(asset, target);
+    copyFileSync(asset, target, constants.COPYFILE_EXCL);
   }
 }

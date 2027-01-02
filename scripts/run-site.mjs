@@ -1,12 +1,12 @@
 import { cpSync, mkdtempSync, rmSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { prepareProductContent } from './product-content.mjs';
 import { website } from './website.mjs';
 
 const mode = process.argv[2];
 if (mode !== 'build') throw new Error('Expected build');
-const input = website(process.env, { preparing: true });
+const input = website();
 const source = resolve(process.env.KIT_PRODUCT ?? dirname(input.root));
 const staged = mkdtempSync(fileURLToPath(new URL('./.staged-', import.meta.url)));
 try {
