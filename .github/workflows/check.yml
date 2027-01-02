@@ -90,3 +90,19 @@ jobs:
           grep -Eq '<img[^>]*>' dist/index.html
           grep -rlq -- '--happas-motion-duration' dist/_astro/*.css
           test -f dist/components/index.html
+      - name: Build single-page example with conventional changelog and assets
+        env:
+          KIT_SITE: https://docs.example.com
+          KIT_BASE: /
+          KIT_REPOSITORY: example/conventions
+          KIT_WEBSITE: ${{ runner.temp }}/conventions/website
+        run: |
+          source="$(dirname "$KIT_WEBSITE")"
+          mkdir -p "$source/assets"
+          cp -R examples/single/website "$KIT_WEBSITE"
+          printf '# 更新履歴\n\n## 1.0.0\n\n- 初期公開\n' > "$source/CHANGELOG.ja.md"
+          printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"></svg>\n' > "$source/assets/logo-icon.svg"
+          bun -e 'import { prepareProductContent } from "./scripts/product-content.mjs"; prepareProductContent(process.argv[1], process.argv[2], process.env.KIT_REPOSITORY)' "$source" "$KIT_WEBSITE"
+          bun run build
+          grep -Fq '/releases/tag/v1.0.0' dist/changelog/index.html
+          test -f dist/assets/logo-icon.svg

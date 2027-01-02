@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { prepareProductContent } from '../scripts/product-content.mjs';
 import { checkAssetCollisions, requireHomepage, website } from '../scripts/website.mjs';
 
 function withTempWebsite(setup, run) {
@@ -135,9 +136,6 @@ test('accepts optional HEX accent and rejects invalid colors', () => {
   });
 });
 
-import { prepareProductContent } from '../scripts/product-content.mjs';
-import { readFileSync } from 'node:fs';
-
 test('generates optional changelog and copies conventional assets', () => {
   withTempWebsite((root, base) => {
     writeFileSync(join(base, 'CHANGELOG.ja.md'), '# 更新履歴\n\n## 1.0.0\n\n- 更新\n');
@@ -156,4 +154,48 @@ test('rejects mismatched bilingual changelog versions', () => {
     writeFileSync(join(base, 'CHANGELOG.md'), '# Changelog\n\n## 2.0.0\n');
     writeFileSync(join(base, 'CHANGELOG.ja.md'), '# 更新履歴\n\n## 1.0.0\n');
   }, (root, base) => expect(() => prepareProductContent(base, root, 'owner/product')).toThrow('must match'));
+});
+
+test('strips BOM/leading blanks before H1 and allows trailing whitespace on version headings', () => {
+  withTempWebsite((root, base) => {
+    writeFileSync(join(base, 'CHANGELOG.ja.md'), '\uFEFF\n# 更新履歴\n\n## 1.2.3   \n\n- 修正\n');
+  }, (root, base) => {
+    prepareProductContent(base, root, 'owner/product');
+    const output = readFileSync(join(root, 'content', 'changelog.md'), 'utf8');
+    expect(output).not.toContain('# 更新履歴');
+    expect(output).toContain('## 1.2.3\n\n[GitHubでリリースを見る](https://github.com/owner/product/releases/tag/v1.2.3)');
+  });
+});
+
+test('rejects unsupported changelog version headings', () => {
+  for (const heading of ['## v1.0.0', '## [1.0.0] - 2026-12-01']) {
+    withTempWebsite((root, base) => {
+      writeFileSync(join(base, 'CHANGELOG.ja.md'), `# 更新履歴\n\n${heading}\n`);
+    }, (root, base) => {
+      expect(() => prepareProductContent(base, root, 'owner/product')).toThrow('Unsupported changelog version heading');
+    });
+  }
+});
+
+test('rejects case-insensitive changelog collisions', () => {
+  withTempWebsite((root, base) => {
+    writeFileSync(join(base, 'CHANGELOG.ja.md'), '# 更新履歴\n\n## 1.0.0\n');
+    writeFileSync(join(root, 'content', 'CHANGELOG.md'), '---\ntitle: Existing\n---\n');
+  }, (root, base) => {
+    expect(() => prepareProductContent(base, root, 'owner/product')).toThrow('already exists');
+  });
+});
+
+test('rejects symlinked destination directories before writing', () => {
+  withTempWebsite((root, base) => {
+    const external = join(base, 'external-content');
+    mkdirSync(external, { recursive: true });
+    writeFileSync(join(external, 'index.md'), '---\ntitle: External\n---\n');
+    rmSync(join(root, 'content'), { recursive: true, force: true });
+    symlinkSync(external, join(root, 'content'));
+    writeFileSync(join(base, 'CHANGELOG.ja.md'), '# 更新履歴\n\n## 1.0.0\n');
+  }, (root, base) => {
+    expect(() => prepareProductContent(base, root, 'owner/product')).toThrow('Symlink is not allowed');
+    expect(existsSync(join(base, 'external-content', 'changelog.md'))).toBe(false);
+  });
 });
