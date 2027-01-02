@@ -18,7 +18,7 @@ function headings(source, path) {
     if (node.type !== 'heading' || node.depth !== 2) return [];
     const raw = source.slice(node.position.start.offset, node.position.end.offset);
     const version = raw.match(versionHeading);
-    if (version) return [{ version: version[1], end: node.position.end.offset }];
+    if (version) return [{ version: version[1], start: node.position.start.offset, end: node.position.end.offset }];
     if (versionLikeHeading.test(raw)) throw new Error('Unsupported changelog version heading (expected "## X.Y.Z"): ' + path);
     return [];
   });
@@ -76,8 +76,8 @@ export function prepareProductContent(source, website, repository) {
     }
     let markdown = body.replace(/^\uFEFF?(?:\r?\n)*# .+\r?\n+/, '');
     if (repository) {
-      for (const { version, end } of headings(markdown, locale || 'ja').reverse()) {
-        markdown = markdown.slice(0, end) + '\n\n[' + link + '](https://github.com/' + repository + '/releases/tag/v' + version + ')' + markdown.slice(end);
+      for (const { version, start, end } of headings(markdown, locale || 'ja').reverse()) {
+        markdown = markdown.slice(0, start) + '## ' + version + '\n\n[' + link + '](https://github.com/' + repository + '/releases/tag/v' + version + ')' + markdown.slice(end);
       }
     }
     writeFileSync(join(directory, 'changelog.md'), `---\ntitle: ${title}\nsidebar:\n  order: 100\n---\n\n${markdown}`, { flag: 'wx' });
