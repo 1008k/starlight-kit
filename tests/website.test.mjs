@@ -151,7 +151,7 @@ test('generates optional changelog and copies conventional assets', () => {
 
 test('rejects mismatched bilingual changelog versions', () => {
   withTempWebsite((root, base) => {
-    writeFileSync(join(base, 'CHANGELOG.md'), '# Changelog\n\n## 2.0.0\n');
+    writeFileSync(join(base, 'CHANGELOG.md'), '\uFEFF# Changelog\n\n## 2.0.0\n');
     writeFileSync(join(base, 'CHANGELOG.ja.md'), '# 更新履歴\n\n## 1.0.0\n');
   }, (root, base) => expect(() => prepareProductContent(base, root, 'owner/product')).toThrow('must match'));
 });
@@ -170,7 +170,7 @@ test('strips BOM/leading blanks before H1 and allows trailing whitespace on vers
 test('rejects unsupported changelog version headings', () => {
   for (const heading of ['## v1.0.0', '## [1.0.0] - 2026-12-01']) {
     withTempWebsite((root, base) => {
-      writeFileSync(join(base, 'CHANGELOG.ja.md'), `# 更新履歴\n\n${heading}\n`);
+      writeFileSync(join(base, 'CHANGELOG.ja.md'), `\uFEFF# 更新履歴\n\n${heading}\n`);
     }, (root, base) => {
       expect(() => prepareProductContent(base, root, 'owner/product')).toThrow('Unsupported changelog version heading');
     });
@@ -204,7 +204,7 @@ test('ignores version headings inside fenced examples', () => {
   withTempWebsite((root, base) => {
     mkdirSync(join(root, 'content', 'en'));
     writeFileSync(join(root, 'content', 'en', 'index.md'), '---\ntitle: English\n---\n');
-    writeFileSync(join(base, 'CHANGELOG.md'), '# Changelog\n\n## 1.0.0\n\n~~~md\n## v9.9.9\n## 8.8.8\n~~~\n');
+    writeFileSync(join(base, 'CHANGELOG.md'), '\uFEFF# Changelog\n\n## 1.0.0\n\n~~~md\n## v9.9.9\n## 8.8.8\n~~~\n');
     writeFileSync(join(base, 'CHANGELOG.ja.md'), '# 更新履歴\n\n## 1.0.0\n');
   }, (root, base) => {
     prepareProductContent(base, root, 'owner/product');

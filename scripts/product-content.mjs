@@ -57,8 +57,8 @@ export function prepareProductContent(source, website, repository) {
   assertRealDirectory(join(source, 'assets'));
   const en = join(source, 'CHANGELOG.md');
   const ja = join(source, 'CHANGELOG.ja.md');
-  const english = optionalFile(en) ? readFileSync(en, 'utf8') : undefined;
-  const japanese = optionalFile(ja) ? readFileSync(ja, 'utf8') : undefined;
+  const english = optionalFile(en) ? readFileSync(en, 'utf8').replace(/^\uFEFF/, '') : undefined;
+  const japanese = optionalFile(ja) ? readFileSync(ja, 'utf8').replace(/^\uFEFF/, '') : undefined;
   const englishVersions = english !== undefined ? versions(english, en) : undefined;
   const japaneseVersions = japanese !== undefined ? versions(japanese, ja) : undefined;
   if (englishVersions !== undefined && japaneseVersions !== undefined && JSON.stringify(englishVersions) !== JSON.stringify(japaneseVersions)) {
@@ -74,7 +74,7 @@ export function prepareProductContent(source, website, repository) {
     if (readdirSync(directory).some((name) => ['changelog.md', 'changelog.mdx', 'changelog'].includes(name.toLowerCase()))) {
       throw new Error('Changelog page already exists: ' + directory);
     }
-    let markdown = body.replace(/^\uFEFF?(?:\r?\n)*# .+\r?\n+/, '');
+    let markdown = body.replace(/^(?:\r?\n)*# .+\r?\n+/, '');
     if (repository) {
       for (const { version, start, end } of headings(markdown, locale || 'ja').reverse()) {
         markdown = markdown.slice(0, start) + '## ' + version + '\n\n[' + link + '](https://github.com/' + repository + '/releases/tag/v' + version + ')' + markdown.slice(end);
