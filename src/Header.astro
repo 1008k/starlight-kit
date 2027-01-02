@@ -1,5 +1,8 @@
 ---
-import DefaultHeader from '@astrojs/starlight/components/Header.astro';
+import config from 'virtual:starlight/user-config';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import Search from 'virtual:starlight/components/Search';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
 import LanguageSwitch from './LanguageSwitch.astro';
 import DefaultThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import { website } from '../scripts/website.mjs';
@@ -8,7 +11,9 @@ const english = Astro.locals.starlightRoute.locale === 'en';
 const owned = website().repository?.split('/')[0].toLowerCase() === '1008k';
 ---
 <div class="kit-header">
-  <DefaultHeader />
+  <div class="kit-title"><SiteTitle /></div>
+  {config.pagefind && <div class="kit-search print:hidden"><Search /></div>}
+  <div class="kit-social print:hidden"><SocialIcons /></div>
   <div class="kit-controls print:hidden">
     <div class="kit-fallback"><DefaultThemeSelect /><LanguageSwitch /></div>
     <div id="kit-utilities"></div>
@@ -24,11 +29,23 @@ const owned = website().repository?.split('/')[0].toLowerCase() === '1008k';
   data-config="#kit-corsage-config" data-custom="#kit-utility-items" data-include="color-mode language share copy contact"></script>
 <style>
   .kit-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
     align-items: center;
     gap: var(--sl-nav-gap);
     height: 100%;
+  }
+  .kit-title {
+    flex: 1;
+    min-width: 0;
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+  }
+  .kit-search, .kit-social { display: flex; align-items: center; }
+  .kit-social:empty { display: none; }
+  @media (width < 50rem) {
+    .kit-header { gap: 0.5rem; }
+    .kit-social { display: none; }
   }
   #kit-utilities {
     --corsage-background: var(--sl-color-bg);
